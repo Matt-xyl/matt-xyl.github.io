@@ -1,16 +1,24 @@
-/* Matt-Xyl Studio Typography (offline brand faces, zero italic assets) */
+/* Matt-Xyl Architectural CGI Studio Typography (Switzer + IBM Plex Mono, zero italic assets) */
 @font-face {
-  font-family: "Cardo";
-  src: url("fonts/Cardo-Regular.ttf") format("truetype");
+  font-family: "Switzer";
+  src: url("fonts/Switzer-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "DM Sans";
-  src: url("fonts/DMSans.ttf") format("truetype");
-  font-weight: 100 900;
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Medium.ttf") format("truetype");
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
@@ -18,37 +26,37 @@
 :root {
   color-scheme: dark;
 
-  --bg: #0b0c10;
+  --bg: #0a0b0e;
   --veil: #07080b;
-  --surface: #12141b;
-  --surface-alt: #181b24;
-  --surface-media: #08090d;
+  --surface: #111319;
+  --surface-alt: #171a22;
+  --surface-media: #08090c;
 
-  --ink: #f2efea;
-  --ink-muted: #b6b2aa;
-  --ink-soft: #928e87;
+  --ink: #f4f2ed;
+  --ink-muted: #b4b0a8;
+  --ink-soft: #8e8a82;
 
   --accent: #d8c7a6;
   --accent-hover: #e6d9bf;
-  --accent-ink: #0d0e12;
+  --accent-ink: #0b0c10;
 
-  --border: #252936;
-  --border-control: #5c6274;
+  --border: #222632;
+  --border-control: #52586a;
   --border-focus: #e6d9bf;
 
   --success: #8ec5a2;
   --error: #e5989b;
 
-  --scrollbar-track: #12141b;
-  --scrollbar-thumb: #6c7285;
+  --scrollbar-track: #111319;
+  --scrollbar-thumb: #686e82;
 
-  --font-display: "Cardo", Georgia, "Times New Roman", serif;
-  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-mark: 10px;
+  --radius-md: 6px;
+  --radius-mark: 9px;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-atelier: cubic-bezier(0.19, 1, 0.22, 1);
@@ -98,8 +106,11 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
+  font-weight: 400;
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.62;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
@@ -136,8 +147,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -146,6 +158,22 @@ li,
 dd,
 figcaption {
   text-wrap: pretty;
+}
+
+.mono-spec,
+.mono-meta {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.mono-meta {
+  color: var(--ink-soft);
+}
+
+.plate-play-btn:hover .mono-meta {
+  color: var(--accent-ink);
 }
 
 :focus-visible {
@@ -198,7 +226,7 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   1. Cinematic Maison Intro Curtain (~1.05s non-blocking, safe without JS)
+   1. Cinematic Maison Intro Curtain (~1.0s non-blocking, zero divider bars)
    ------------------------------------------------------------------------- */
 .maison-veil {
   display: none;
@@ -213,16 +241,15 @@ figcaption {
     inset: 0;
     z-index: 90;
     background-color: var(--veil);
-    border-bottom: 1px solid var(--border);
     pointer-events: none;
-    animation: maison-curtain-lift 460ms var(--ease-atelier) 590ms forwards;
+    animation: maison-curtain-lift 460ms var(--ease-atelier) 560ms forwards;
   }
 
   .maison-veil-inner {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     padding: 24px;
   }
 
@@ -233,41 +260,33 @@ figcaption {
     animation: maison-mark-in 300ms var(--ease-atelier) 40ms forwards;
   }
 
-  .maison-rule {
-    width: 132px;
-    height: 1px;
-    background-color: var(--accent);
-    transform: scaleX(0);
-    transform-origin: 50% 50%;
-    animation: maison-rule-expand 340ms var(--ease-atelier) 130ms forwards;
-  }
-
   .maison-wordmark {
     font-family: var(--font-display);
-    font-size: 1.4rem;
-    letter-spacing: 0.06em;
-    color: var(--ink);
+    font-weight: 500;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    color: var(--ink-muted);
     opacity: 0;
     clip-path: inset(0 0 100% 0);
-    transform: translateY(10px);
-    animation: maison-word-rise 320ms var(--ease-atelier) 210ms forwards;
+    transform: translateY(8px);
+    animation: maison-word-rise 320ms var(--ease-atelier) 160ms forwards;
   }
 
   html.intro-pending .hero-img {
-    animation: maison-hero-settle 1050ms var(--ease-atelier) 180ms both;
+    animation: maison-hero-settle 1020ms var(--ease-atelier) 160ms both;
   }
 
   html.intro-pending .hero-title {
-    animation: maison-copy-rise 680ms var(--ease-atelier) 320ms both;
+    animation: maison-copy-rise 660ms var(--ease-atelier) 280ms both;
   }
 
   html.intro-pending .hero-lead {
-    animation: maison-copy-fade 620ms var(--ease-atelier) 420ms both;
+    animation: maison-copy-fade 600ms var(--ease-atelier) 380ms both;
   }
 
   html.intro-pending .hero-actions,
   html.intro-pending .hero-facts {
-    animation: maison-copy-fade 620ms var(--ease-atelier) 500ms both;
+    animation: maison-copy-fade 600ms var(--ease-atelier) 460ms both;
   }
 }
 
@@ -275,12 +294,6 @@ figcaption {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes maison-rule-expand {
-  to {
-    transform: scaleX(1);
   }
 }
 
@@ -311,7 +324,7 @@ figcaption {
   from {
     opacity: 0;
     clip-path: inset(0 0 100% 0);
-    transform: translateY(20px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -323,7 +336,7 @@ figcaption {
 @keyframes maison-copy-fade {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -332,7 +345,7 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   2. Header, Shrinking Bar & Razor-Thin Champagne Scroll Progress Thread
+   2. Header, Shrinking Bar & Champagne Scroll Progress Thread
    ------------------------------------------------------------------------- */
 .site-header {
   position: relative;
@@ -359,8 +372,8 @@ figcaption {
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-mark);
   border: 1px solid var(--border-control);
   object-fit: cover;
@@ -370,8 +383,9 @@ figcaption {
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
+  font-weight: 500;
+  font-size: 1.0625rem;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
@@ -392,6 +406,8 @@ figcaption {
   min-height: 44px;
   padding: 0 6px;
   font-size: 0.875rem;
+  font-weight: 450;
+  letter-spacing: -0.01em;
   color: var(--ink-muted);
   text-decoration: none;
   border-radius: var(--radius-sm);
@@ -425,7 +441,7 @@ figcaption {
 
   .header-inner {
     flex-wrap: nowrap;
-    height: 68px;
+    height: 66px;
     padding-block: 0;
   }
 
@@ -443,7 +459,7 @@ figcaption {
 
   .nav-list a {
     padding: 0 11px;
-    font-size: 0.9375rem;
+    font-size: 0.90625rem;
   }
 
   .scroll-progress {
@@ -492,7 +508,7 @@ figcaption {
 
     @media (min-width: 680px) {
       html {
-        scroll-padding-top: 76px;
+        scroll-padding-top: 74px;
         animation: sync-scroll-padding auto linear both;
         animation-timeline: scroll(block root);
         animation-range: 0px 120px;
@@ -514,7 +530,7 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   3. Sections, Hairlines & Scroll-Driven Entry Choreography
+   3. Sections & Scroll-Driven Entry Choreography
    ------------------------------------------------------------------------- */
 .section {
   padding-block: clamp(56px, 8vw, 108px);
@@ -522,64 +538,39 @@ figcaption {
   scroll-margin-top: 68px;
 }
 
-.hairline-draw {
-  width: 72px;
-  height: 1px;
-  background-color: var(--accent);
-  transform-origin: 0 50%;
-}
-
-.section-rule {
-  margin-bottom: 22px;
-}
-
-.hero-divider {
-  width: 100%;
-  max-width: 480px;
-  background-color: var(--border-control);
-  margin-bottom: 22px;
-}
-
 .section-head {
-  max-width: 62ch;
+  max-width: 60ch;
   margin-bottom: clamp(28px, 4vw, 48px);
 }
 
 .section-head h2 {
-  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.75rem, 3.4vw, 2.55rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
   margin-bottom: 12px;
 }
 
 .section-intro {
   color: var(--ink-muted);
   font-size: 1.03125rem;
+  line-height: 1.6;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes atelier-rise {
       from {
-        transform: translateY(22px);
+        transform: translateY(20px);
       }
       to {
         transform: translateY(0);
       }
     }
 
-    @keyframes atelier-rule-draw {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
-    }
-
     @keyframes atelier-media-settle {
       from {
-        transform: scale(1.06);
+        transform: scale(1.05);
       }
       to {
         transform: scale(1);
@@ -592,12 +583,6 @@ figcaption {
       animation-range: entry 0% entry 65%;
     }
 
-    .section-rule {
-      animation: atelier-rule-draw auto linear backwards;
-      animation-timeline: view();
-      animation-range: entry 5% entry 65%;
-    }
-
     .media-settle .reel-poster,
     .media-settle .proof-sheet-img {
       animation: atelier-media-settle auto linear both;
@@ -607,7 +592,6 @@ figcaption {
   }
 }
 
-/* Fallback reveal transitions for browsers without view() timelines */
 @media (prefers-reduced-motion: no-preference) {
   html.js-scroll-fallback .reveal-rise {
     transform: translateY(16px);
@@ -616,15 +600,6 @@ figcaption {
 
   html.js-scroll-fallback .reveal-rise.is-inview {
     transform: translateY(0);
-  }
-
-  html.js-scroll-fallback .section-rule {
-    transform: scaleX(0);
-    transition: transform 620ms var(--ease-atelier);
-  }
-
-  html.js-scroll-fallback .section-rule.is-inview {
-    transform: scaleX(1);
   }
 }
 
@@ -640,8 +615,9 @@ figcaption {
   min-block-size: 44px;
   padding: 10px 18px;
   font-family: var(--font-body);
-  font-size: 0.9375rem;
+  font-size: 0.90625rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   text-decoration: none;
   border-radius: var(--radius-sm);
@@ -682,14 +658,15 @@ figcaption {
   gap: 8px;
   min-inline-size: 44px;
   min-block-size: 44px;
-  padding: 10px 15px;
-  background-color: #0d0f15;
+  padding: 10px 14px;
+  background-color: #0c0e14;
   color: var(--ink);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: 0.84375rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   cursor: pointer;
   transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
@@ -717,17 +694,19 @@ figcaption {
 }
 
 .hero-copy h1 {
-  font-size: clamp(2rem, 5vw, 3.85rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  max-width: 15ch;
+  font-size: clamp(2.05rem, 4.7vw, 3.65rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.036em;
+  max-width: 14.5ch;
   margin-bottom: 18px;
 }
 
 .hero-lead {
   color: var(--ink-muted);
-  font-size: clamp(1rem, 1.5vw, 1.125rem);
-  max-width: 50ch;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.6;
+  max-width: 48ch;
   margin-bottom: 28px;
 }
 
@@ -742,11 +721,14 @@ figcaption {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
   gap: 12px 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
   max-width: 480px;
 }
 
 .fact-item dt {
-  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--ink-soft);
   margin-bottom: 4px;
 }
@@ -754,6 +736,7 @@ figcaption {
 .fact-item dd {
   font-size: 0.9375rem;
   font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
@@ -770,8 +753,8 @@ figcaption {
 
 .arch-corner {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   pointer-events: none;
 }
 
@@ -827,7 +810,7 @@ figcaption {
 
 .plate-caption {
   margin-top: 10px;
-  font-size: 0.875rem;
+  font-size: 0.84375rem;
   color: var(--ink-soft);
 }
 
@@ -929,8 +912,10 @@ figcaption {
 }
 
 .reel-body h3 {
-  font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: -0.025em;
   margin-bottom: 10px;
 }
 
@@ -950,10 +935,12 @@ figcaption {
   gap: 12px;
   padding-block: 10px;
   border-bottom: 1px solid var(--border);
-  font-size: 0.9375rem;
+  font-size: 0.90625rem;
 }
 
 .spec-row dt {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
   color: var(--ink-soft);
 }
 
@@ -1036,10 +1023,11 @@ figcaption {
   inset-block-start: 12px;
   z-index: 3;
   padding: 5px 10px;
-  background-color: #0d0f15;
+  background-color: #0c0e14;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
   font-weight: 500;
   color: var(--ink);
   pointer-events: none;
@@ -1075,7 +1063,7 @@ figcaption {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #0d0f15;
+  background-color: #0c0e14;
   color: var(--accent);
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
@@ -1101,8 +1089,10 @@ figcaption {
 }
 
 .proof-copy h3 {
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-  line-height: 1.2;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   margin-bottom: 18px;
 }
 
@@ -1121,7 +1111,7 @@ figcaption {
 
 .proof-list strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 @media (min-width: 920px) {
@@ -1135,7 +1125,7 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   8. Scroll-Tracked 4-Step Atelier Process Timeline (tabular-nums)
+   8. Scroll-Tracked 4-Step Atelier Process Timeline (IBM Plex Mono tabular)
    ------------------------------------------------------------------------- */
 .process-track {
   position: relative;
@@ -1202,7 +1192,7 @@ figcaption {
 .process-step::before {
   content: "";
   position: absolute;
-  inset-block-start: clamp(30px, 3.6vw, 40px);
+  inset-block-start: clamp(28px, 3.4vw, 38px);
   inset-inline-start: calc(-1 * clamp(22px, 3.5vw, 40px) + 1px);
   width: 8px;
   height: 8px;
@@ -1221,14 +1211,16 @@ figcaption {
   display: flex;
   align-items: baseline;
   gap: 14px;
-  font-size: clamp(1.3rem, 2vw, 1.55rem);
-  line-height: 1.25;
+  font-size: clamp(1.2rem, 1.85vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
 }
 
 .step-num {
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
   flex: none;
@@ -1275,8 +1267,10 @@ figcaption {
 }
 
 .kit-card h3 {
-  font-size: clamp(1.5rem, 2.4vw, 1.85rem);
-  line-height: 1.2;
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   margin-bottom: 10px;
 }
 
@@ -1297,7 +1291,7 @@ figcaption {
   padding-block: 11px;
   border-bottom: 1px solid var(--border);
   color: var(--ink);
-  font-size: 0.96875rem;
+  font-size: 0.95rem;
 }
 
 .kit-cta {
@@ -1328,7 +1322,9 @@ figcaption {
 
 .inquiry-channels h3,
 .inquiry-template h3 {
-  font-size: 1.45rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   margin-bottom: 14px;
 }
 
@@ -1345,8 +1341,9 @@ figcaption {
 }
 
 .email-address {
-  font-size: clamp(0.95rem, 2vw, 1.0625rem);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: clamp(0.875rem, 1.8vw, 0.96875rem);
+  font-weight: 400;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -1400,8 +1397,8 @@ figcaption {
   border-radius: var(--radius-md);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.875rem;
-  line-height: 1.65;
+  font-size: 0.84375rem;
+  line-height: 1.68;
   white-space: pre-wrap;
   word-break: break-word;
   overflow-x: auto;
@@ -1439,7 +1436,8 @@ figcaption {
 }
 
 .copy-tip {
-  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
   font-weight: 500;
   color: var(--success);
   opacity: 0;
@@ -1516,7 +1514,7 @@ figcaption {
   min-height: 44px;
   padding-inline: 6px;
   color: var(--ink-muted);
-  font-size: 0.9375rem;
+  font-size: 0.90625rem;
   text-decoration: none;
 }
 
@@ -1609,7 +1607,9 @@ figcaption {
 }
 
 .dialog-title {
-  font-size: 1.15rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 

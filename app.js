@@ -77,7 +77,7 @@
   // ViewTimeline fallback for browsers without native view() + animation-range: entry
   if (!supportsViewTimeline && !prefersReducedMotion.matches) {
     root.classList.add('js-scroll-fallback');
-    const revealTargets = document.querySelectorAll('.reveal-rise, .section-rule');
+    const revealTargets = document.querySelectorAll('.reveal-rise');
     const revealObserver = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
@@ -122,7 +122,7 @@
         const headerInner = header.querySelector('.header-inner');
         if (headerInner) {
           const pct = Math.min(1, Math.max(0, scrollY / 120));
-          headerInner.style.height = `${68 - 16 * pct}px`;
+          headerInner.style.height = `${66 - 14 * pct}px`;
         }
       }
     }
