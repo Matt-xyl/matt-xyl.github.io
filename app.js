@@ -1,6 +1,170 @@
 (() => {
   'use strict';
 
+  const root = document.documentElement;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  /* -------------------------------------------------------------------------
+     1. Maison Intro Curtain Release (Failsafe + event.animation tracking)
+     ------------------------------------------------------------------------- */
+  const veil = document.getElementById('maison-veil');
+
+  function settleIntro() {
+    if (!root.classList.contains('intro-pending')) return;
+    if (window.__mxIntroTimer) {
+      clearTimeout(window.__mxIntroTimer);
+      window.__mxIntroTimer = 0;
+    }
+    root.classList.remove('intro-pending');
+    root.classList.add('intro-settled');
+  }
+
+  if (prefersReducedMotion.matches) {
+    settleIntro();
+  } else if (veil && root.classList.contains('intro-pending')) {
+    veil.addEventListener('animationend', (event) => {
+      const anim = 'animation' in AnimationEvent.prototype ? event.animation : null;
+      if (event.target === veil || (anim && event.animationName === 'maison-curtain-lift')) {
+        settleIntro();
+      }
+    });
+    if (typeof veil.getAnimations === 'function' && veil.getAnimations().length === 0) {
+      setTimeout(settleIntro, 1100);
+    } else {
+      setTimeout(settleIntro, 1200);
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     2. Interactive Clay-to-Final Curtain Scrubber (Range Input -> --split)
+     ------------------------------------------------------------------------- */
+  const scrubberStage = document.getElementById('clay-scrubber');
+  const scrubberInput = document.getElementById('clay-scrubber-input');
+
+  function syncScrubber() {
+    if (!scrubberStage || !scrubberInput) return;
+    const val = Math.max(0, Math.min(100, Number(scrubberInput.value) || 0));
+    scrubberStage.style.setProperty('--split', `${val}%`);
+  }
+
+  if (scrubberInput) {
+    scrubberInput.addEventListener('input', syncScrubber);
+    scrubberInput.addEventListener('change', syncScrubber);
+    syncScrubber();
+  }
+
+  /* -------------------------------------------------------------------------
+     3. Scroll-Driven Fallbacks + 4-Step Atelier Process Spine Tracker
+     ------------------------------------------------------------------------- */
+  const supportsScrollTimeline = Boolean(window.CSS?.supports?.('animation-timeline', 'scroll()'));
+  const supportsScrollRange = Boolean(
+    window.CSS?.supports?.('(animation-timeline: scroll()) and (animation-range: 0% 100%)')
+  );
+  const supportsViewTimeline = Boolean(
+    window.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)')
+  );
+
+  const header = document.getElementById('site-header');
+  const scrollProgress = document.getElementById('scroll-progress');
+  const heroSection = document.getElementById('top');
+  const heroCopy = document.querySelector('.hero-parallax-copy');
+  const heroPlate = document.querySelector('.hero-parallax-plate');
+  const processTrack = document.getElementById('process-track');
+  const processSpineFill = document.getElementById('process-spine-fill');
+  const processSteps = Array.from(document.querySelectorAll('.process-step'));
+
+  // ViewTimeline fallback for browsers without native view() + animation-range: entry
+  if (!supportsViewTimeline && !prefersReducedMotion.matches) {
+    root.classList.add('js-scroll-fallback');
+    const revealTargets = document.querySelectorAll('.reveal-rise, .section-rule');
+    const revealObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-inview');
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12 });
+
+    revealTargets.forEach((el) => revealObserver.observe(el));
+  }
+
+  // Track active step in the 4-step Atelier Process timeline across all browsers
+  if (processSteps.length > 0) {
+    processSteps[0].setAttribute('data-active', 'true');
+    const stepObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-active', 'true');
+        }
+      }
+    }, { rootMargin: '0px 0px -28% 0px', threshold: 0.2 });
+
+    processSteps.forEach((step) => stepObserver.observe(step));
+  }
+
+  // Compositor-only scroll listener for fallbacks (Safari / Firefox) + header state
+  let scrollTicking = false;
+  function updateScrollDrivenFallbacks() {
+    scrollTicking = false;
+    const scrollY = window.scrollY;
+    const winH = window.innerHeight;
+
+    // Header state hook (also powers shrinking header fallback when range timeline unsupported)
+    if (header) {
+      if (scrollY > 36) {
+        header.setAttribute('data-scrolled', 'true');
+      } else {
+        header.removeAttribute('data-scrolled');
+      }
+      if (!supportsScrollRange && window.innerWidth >= 680) {
+        const headerInner = header.querySelector('.header-inner');
+        if (headerInner) {
+          const pct = Math.min(1, Math.max(0, scrollY / 120));
+          headerInner.style.height = `${68 - 16 * pct}px`;
+        }
+      }
+    }
+
+    // Scroll progress bar fallback
+    if (!supportsScrollTimeline && scrollProgress && !prefersReducedMotion.matches) {
+      const scrollable = Math.max(1, root.scrollHeight - winH);
+      const pct = Math.min(1, Math.max(0, scrollY / scrollable));
+      scrollProgress.style.transform = `scaleX(${pct})`;
+    }
+
+    // Hero parallax + process spine fallbacks when view() timelines are unsupported
+    if (!supportsViewTimeline && !prefersReducedMotion.matches) {
+      if (heroSection && heroCopy && heroPlate && window.innerWidth >= 900) {
+        const rect = heroSection.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < winH) {
+          const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+          heroCopy.style.transform = `translateY(${-28 * progress}px)`;
+          heroPlate.style.transform = `translateY(${24 * progress}px)`;
+        }
+      }
+
+      if (processTrack && processSpineFill) {
+        const rect = processTrack.getBoundingClientRect();
+        const raw = (winH * 0.72 - rect.top) / Math.max(1, rect.height);
+        const pct = Math.min(1, Math.max(0, raw));
+        processSpineFill.style.transform = `scaleY(${pct})`;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateScrollDrivenFallbacks);
+    }
+  }, { passive: true });
+  updateScrollDrivenFallbacks();
+
+  /* -------------------------------------------------------------------------
+     4. Top-Layer Cinema Lightbox (<dialog closedby="any"> + Exit Fallback)
+     ------------------------------------------------------------------------- */
   const REELS = {
     zara: {
       title: 'ZARA W/END TILL 3:00 AM',
@@ -14,22 +178,39 @@
       poster: 'assets/xylon-poster.webp',
       caption: 'Fictional concept commercial rendered in Blender Cycles with AgX lookdev and original 96 BPM score.'
     },
-    lookdev: {
-      title: 'ZARA W/END Clay to Final Breakdown',
-      src: 'assets/zara-lookdev-compare.mp4',
-      poster: 'assets/zara-lookdev-still.webp',
-      caption: 'Silent pass comparison from raw 3D geometry and clay to final Cycles rendering.'
+    timelapse: {
+      title: 'ZARA W/END Blender 5.2 Build Timelapse',
+      src: 'assets/zara-timelapse-reel.mp4',
+      poster: 'assets/zara-timelapse-poster.webp',
+      caption: 'Real Blender 5.2.3 LTS build timelapse from reference photos through mesh modeling, shader nodes, and Cycles GPU rendering.'
     }
   };
 
-  /* -------------------------------------------------------------------------
-     1. Native Light-Dismiss <dialog> Video Player + Safari closedBy fallback
-     ------------------------------------------------------------------------- */
   const dialog = document.getElementById('reel-dialog');
   const dialogTitle = document.getElementById('reel-dialog-title');
   const dialogVideo = document.getElementById('reel-dialog-video');
   const dialogCaption = document.getElementById('reel-dialog-caption');
   const dialogClose = document.getElementById('reel-dialog-close');
+
+  let supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay();
+  }
 
   function stopDialogVideo() {
     if (!dialogVideo) return;
@@ -37,7 +218,31 @@
     try {
       dialogVideo.currentTime = 0;
     } catch {
-      // Ignore if metadata is not yet loaded
+      // Ignore seek reset before metadata loads
+    }
+  }
+
+  async function closeTopLayer(element) {
+    if (!element || !element.open) return;
+    stopDialogVideo();
+
+    if (!supportsTopLayerExit()) {
+      element.setAttribute('data-closing', '');
+      const animations = typeof element.getAnimations === 'function'
+        ? element.getAnimations({ subtree: true })
+        : [];
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 400))
+        ]);
+      }
+      if (!element.hasAttribute('data-closing')) return;
+      element.removeAttribute('data-closing');
+    }
+
+    if (element.open) {
+      element.close();
     }
   }
 
@@ -45,6 +250,7 @@
     const reel = REELS[key];
     if (!reel || !dialog || !dialogVideo) return;
 
+    dialog.removeAttribute('data-closing');
     dialogTitle.textContent = reel.title;
     dialogCaption.textContent = reel.caption;
     dialogVideo.poster = reel.poster;
@@ -81,12 +287,18 @@
 
   if (dialogClose && dialog) {
     dialogClose.addEventListener('click', () => {
-      dialog.close();
+      closeTopLayer(dialog);
     });
   }
 
   if (dialog) {
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeTopLayer(dialog);
+    });
+
     dialog.addEventListener('close', () => {
+      dialog.removeAttribute('data-closing');
       stopDialogVideo();
     });
 
@@ -102,17 +314,14 @@
           event.clientX <= rect.left + rect.width
         );
         if (isDialogContent) return;
-        dialog.close();
+        closeTopLayer(dialog);
       });
     }
   }
 
   /* -------------------------------------------------------------------------
-     2. Quiet Muted Hover Preview on Fine Pointers (Reduced-Motion Safe)
+     5. Quiet Muted Hover Preview on Fine Pointers (Reduced-Motion Safe)
      ------------------------------------------------------------------------- */
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-
   function startPreview(stage) {
     if (prefersReducedMotion.matches || !finePointer.matches) return;
     const video = stage.querySelector('.reel-preview');
@@ -150,7 +359,7 @@
   });
 
   /* -------------------------------------------------------------------------
-     3. Accessible Copy Buttons (Invoker Commands + Single-Path Fallback)
+     6. Accessible Copy Buttons (Invoker Commands + Single-Path Fallback)
      ------------------------------------------------------------------------- */
   const copyTimers = new WeakMap();
   let lastAnnouncement = '';
@@ -224,7 +433,6 @@
     }
   }
 
-  // Register exactly one activation path so clicks never copy twice
   if (!('CommandEvent' in window)) {
     document.addEventListener('click', (event) => {
       if (event.defaultPrevented) return;
