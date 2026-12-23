@@ -1,0 +1,506 @@
+{
+  "file": "assets/models/zara-bottle.glb",
+  "bytes": 1402724,
+  "kilobytes": 1369.8,
+  "coordinateSystem": {
+    "up": "+Y",
+    "front": "+Z",
+    "right": "+X",
+    "rootName": "ZaraBottleRoot"
+  },
+  "totals": {
+    "meshNodes": 13,
+    "vertices": 27656,
+    "triangles": 20798,
+    "triangleBudget": 30000,
+    "byteBudget": 1500000
+  },
+  "bottleBounds_gltf": {
+    "min": [
+      -0.4866,
+      -1.0,
+      -0.2238
+    ],
+    "max": [
+      0.4866,
+      1.0,
+      0.2238
+    ],
+    "size": [
+      0.9732,
+      2.0,
+      0.4476
+    ]
+  },
+  "fullSceneBounds_gltf": {
+    "min": [
+      -1.3687,
+      -1.0,
+      -0.9657
+    ],
+    "max": [
+      1.3152,
+      1.0,
+      0.5858
+    ],
+    "size": [
+      2.6839,
+      2.0,
+      1.5515
+    ]
+  },
+  "animationHints": {
+    "BottleCap_restY_gltf": 0.7601,
+    "BottleCap_suggestedExplodeDeltaY": 0.52,
+    "AtomizerNeck_visibleRangeY_gltf": [
+      0.5182,
+      0.8907
+    ],
+    "orbitShards": [
+      "ObsidianShard_01",
+      "ObsidianShard_02",
+      "ObsidianShard_03",
+      "ObsidianShard_04",
+      "ObsidianShard_05",
+      "ObsidianShard_06"
+    ],
+    "orbitPyrite": [
+      "PyriteBlock_01",
+      "PyriteBlock_02",
+      "PyriteBlock_03",
+      "PyriteBlock_04"
+    ]
+  },
+  "extensionsUsed": [
+    "KHR_materials_clearcoat"
+  ],
+  "embeddedImages": [
+    {
+      "name": "zara_body_normal",
+      "mimeType": "image/jpeg",
+      "bytes": 83959
+    },
+    {
+      "name": "zara_body_albedo",
+      "mimeType": "image/jpeg",
+      "bytes": 225124
+    },
+    {
+      "name": "zara_body_orm",
+      "mimeType": "image/jpeg",
+      "bytes": 34778
+    },
+    {
+      "name": "obsidian_normal",
+      "mimeType": "image/jpeg",
+      "bytes": 18362
+    },
+    {
+      "name": "obsidian_orm",
+      "mimeType": "image/jpeg",
+      "bytes": 7555
+    },
+    {
+      "name": "pyrite_normal",
+      "mimeType": "image/jpeg",
+      "bytes": 14743
+    },
+    {
+      "name": "pyrite_orm",
+      "mimeType": "image/jpeg",
+      "bytes": 7499
+    }
+  ],
+  "textures": [
+    {
+      "name": "obsidian_normal",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "obsidian_orm",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "pyrite_normal",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "pyrite_orm",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "name": "zara_body_albedo",
+      "width": 1536,
+      "height": 1536
+    },
+    {
+      "name": "zara_body_normal",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "zara_body_orm",
+      "width": 512,
+      "height": 512
+    }
+  ],
+  "nodes": {
+    "BottleBody": {
+      "vertices": 2724,
+      "triangles": 4860,
+      "position_gltf": [
+        0.0,
+        -0.2409,
+        -0.0
+      ],
+      "bbox_min_gltf": [
+        -0.4866,
+        -1.0,
+        -0.2238
+      ],
+      "bbox_max_gltf": [
+        0.4866,
+        0.5182,
+        0.2238
+      ],
+      "size_gltf": [
+        0.9732,
+        1.5182,
+        0.4476
+      ],
+      "materials": [
+        "ZARA_BottleBody_Enamel"
+      ]
+    },
+    "BottleCap": {
+      "vertices": 6011,
+      "triangles": 6096,
+      "position_gltf": [
+        0.0,
+        0.7601,
+        -0.0
+      ],
+      "bbox_min_gltf": [
+        -0.2019,
+        0.5202,
+        -0.2019
+      ],
+      "bbox_max_gltf": [
+        0.2019,
+        1.0,
+        0.2019
+      ],
+      "size_gltf": [
+        0.4038,
+        0.4798,
+        0.4038
+      ],
+      "materials": [
+        "ZARA_BottleCap_Lacquer"
+      ]
+    },
+    "AtomizerNeck": {
+      "vertices": 2045,
+      "triangles": 2462,
+      "position_gltf": [
+        0.0,
+        0.7045,
+        -0.0
+      ],
+      "bbox_min_gltf": [
+        -0.1319,
+        0.5182,
+        -0.1319
+      ],
+      "bbox_max_gltf": [
+        0.1319,
+        0.8907,
+        0.1319
+      ],
+      "size_gltf": [
+        0.2638,
+        0.3725,
+        0.2638
+      ],
+      "materials": [
+        "ZARA_Atomizer_BlackChrome",
+        "ZARA_Atomizer_Piano",
+        "ZARA_Atomizer_Orifice"
+      ]
+    },
+    "ObsidianShard_01": {
+      "vertices": 1380,
+      "triangles": 522,
+      "position_gltf": [
+        -1.06,
+        0.46,
+        0.34
+      ],
+      "bbox_min_gltf": [
+        -1.2191,
+        0.2691,
+        0.1837
+      ],
+      "bbox_max_gltf": [
+        -0.9009,
+        0.6509,
+        0.4963
+      ],
+      "size_gltf": [
+        0.3182,
+        0.3818,
+        0.3126
+      ],
+      "materials": [
+        "ZARA_Obsidian_Shard"
+      ]
+    },
+    "ObsidianShard_02": {
+      "vertices": 1396,
+      "triangles": 522,
+      "position_gltf": [
+        1.12,
+        -0.44,
+        0.28
+      ],
+      "bbox_min_gltf": [
+        0.9248,
+        -0.6509,
+        0.1046
+      ],
+      "bbox_max_gltf": [
+        1.3152,
+        -0.2291,
+        0.4554
+      ],
+      "size_gltf": [
+        0.3904,
+        0.4218,
+        0.3508
+      ],
+      "materials": [
+        "ZARA_Obsidian_Shard"
+      ]
+    },
+    "ObsidianShard_03": {
+      "vertices": 1410,
+      "triangles": 522,
+      "position_gltf": [
+        -1.2,
+        -0.56,
+        -0.28
+      ],
+      "bbox_min_gltf": [
+        -1.3687,
+        -0.7549,
+        -0.4641
+      ],
+      "bbox_max_gltf": [
+        -1.0313,
+        -0.3651,
+        -0.0959
+      ],
+      "size_gltf": [
+        0.3374,
+        0.3898,
+        0.3682
+      ],
+      "materials": [
+        "ZARA_Obsidian_Shard"
+      ]
+    },
+    "ObsidianShard_04": {
+      "vertices": 1394,
+      "triangles": 522,
+      "position_gltf": [
+        1.04,
+        0.62,
+        -0.44
+      ],
+      "bbox_min_gltf": [
+        0.8819,
+        0.4839,
+        -0.5431
+      ],
+      "bbox_max_gltf": [
+        1.1981,
+        0.7561,
+        -0.3369
+      ],
+      "size_gltf": [
+        0.3162,
+        0.2722,
+        0.2062
+      ],
+      "materials": [
+        "ZARA_Obsidian_Shard"
+      ]
+    },
+    "ObsidianShard_05": {
+      "vertices": 1400,
+      "triangles": 522,
+      "position_gltf": [
+        -0.66,
+        0.8,
+        -0.82
+      ],
+      "bbox_min_gltf": [
+        -0.7756,
+        0.6664,
+        -0.9657
+      ],
+      "bbox_max_gltf": [
+        -0.5444,
+        0.9336,
+        -0.6743
+      ],
+      "size_gltf": [
+        0.2312,
+        0.2672,
+        0.2914
+      ],
+      "materials": [
+        "ZARA_Obsidian_Shard"
+      ]
+    },
+    "ObsidianShard_06": {
+      "vertices": 1400,
+      "triangles": 522,
+      "position_gltf": [
+        0.7,
+        -0.76,
+        -0.74
+      ],
+      "bbox_min_gltf": [
+        0.5035,
+        -0.9688,
+        -0.89
+      ],
+      "bbox_max_gltf": [
+        0.8965,
+        -0.5512,
+        -0.59
+      ],
+      "size_gltf": [
+        0.393,
+        0.4176,
+        0.3
+      ],
+      "materials": [
+        "ZARA_Obsidian_Shard"
+      ]
+    },
+    "PyriteBlock_01": {
+      "vertices": 1848,
+      "triangles": 924,
+      "position_gltf": [
+        0.92,
+        0.26,
+        0.44
+      ],
+      "bbox_min_gltf": [
+        0.761,
+        0.1202,
+        0.2942
+      ],
+      "bbox_max_gltf": [
+        1.079,
+        0.3998,
+        0.5858
+      ],
+      "size_gltf": [
+        0.318,
+        0.2796,
+        0.2916
+      ],
+      "materials": [
+        "ZARA_Pyrite_FeS2"
+      ]
+    },
+    "PyriteBlock_02": {
+      "vertices": 2304,
+      "triangles": 1152,
+      "position_gltf": [
+        -0.92,
+        -0.2,
+        0.46
+      ],
+      "bbox_min_gltf": [
+        -1.0459,
+        -0.3306,
+        0.3467
+      ],
+      "bbox_max_gltf": [
+        -0.7941,
+        -0.0694,
+        0.5733
+      ],
+      "size_gltf": [
+        0.2518,
+        0.2612,
+        0.2266
+      ],
+      "materials": [
+        "ZARA_Pyrite_FeS2"
+      ]
+    },
+    "PyriteBlock_03": {
+      "vertices": 2088,
+      "triangles": 1044,
+      "position_gltf": [
+        0.86,
+        0.16,
+        -0.76
+      ],
+      "bbox_min_gltf": [
+        0.685,
+        -0.0043,
+        -0.9422
+      ],
+      "bbox_max_gltf": [
+        1.035,
+        0.3243,
+        -0.5778
+      ],
+      "size_gltf": [
+        0.35,
+        0.3286,
+        0.3644
+      ],
+      "materials": [
+        "ZARA_Pyrite_FeS2"
+      ]
+    },
+    "PyriteBlock_04": {
+      "vertices": 2256,
+      "triangles": 1128,
+      "position_gltf": [
+        -0.88,
+        0.56,
+        -0.62
+      ],
+      "bbox_min_gltf": [
+        -1.0135,
+        0.4166,
+        -0.7617
+      ],
+      "bbox_max_gltf": [
+        -0.7465,
+        0.7034,
+        -0.4783
+      ],
+      "size_gltf": [
+        0.267,
+        0.2868,
+        0.2834
+      ],
+      "materials": [
+        "ZARA_Pyrite_FeS2"
+      ]
+    }
+  }
+}

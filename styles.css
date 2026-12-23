@@ -1,4 +1,5 @@
-/* Matt-Xyl Architectural CGI Studio Typography (Switzer + IBM Plex Mono, zero italic assets) */
+/* Matt-Xyl WebGL2 / Three.js Luxury CGI Studio Stylesheet
+   Switzer + IBM Plex Mono (zero italic assets, zero AI-default fonts) */
 @font-face {
   font-family: "Switzer";
   src: url("fonts/Switzer-Variable.woff2") format("woff2");
@@ -23,31 +24,43 @@
   font-display: swap;
 }
 
+@property --spot-inner {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --spot-outer {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   color-scheme: dark;
 
-  --bg: #0a0b0e;
-  --veil: #07080b;
-  --surface: #111319;
-  --surface-alt: #171a22;
-  --surface-media: #08090c;
+  --bg: #06070a;
+  --surface: #0e1016;
+  --surface-alt: #151822;
+  --surface-media: #07080b;
 
-  --ink: #f4f2ed;
-  --ink-muted: #b4b0a8;
-  --ink-soft: #8e8a82;
+  --ink: #f5f3ee;
+  --ink-muted: #b7b3ab;
+  --ink-soft: #8d8a83;
 
   --accent: #d8c7a6;
-  --accent-hover: #e6d9bf;
-  --accent-ink: #0b0c10;
+  --accent-hover: #e7dac0;
+  --accent-ink: #08090d;
+  --violet: #9576f5;
 
-  --border: #222632;
-  --border-control: #52586a;
-  --border-focus: #e6d9bf;
+  --border: #202430;
+  --border-control: #4e5468;
+  --border-focus: #e7dac0;
 
   --success: #8ec5a2;
   --error: #e5989b;
 
-  --scrollbar-track: #111319;
+  --scrollbar-track: #0e1016;
   --scrollbar-thumb: #686e82;
 
   --font-display: "Switzer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -58,9 +71,12 @@
   --radius-md: 6px;
   --radius-mark: 9px;
 
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-atelier: cubic-bezier(0.19, 1, 0.22, 1);
-  --dur: 220ms;
+  /* Easing grammar (consistent curves + physics-based linear() spring) */
+  --e-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --e-in: cubic-bezier(0.4, 0, 1, 1);
+  --e-inout: cubic-bezier(0.45, 0, 0.55, 1);
+  --spring-ease: linear(0, 0.012 0.8%, 0.05 1.8%, 0.21 4.2%, 0.72 11%, 0.96 16.5%, 1.045 21.5%, 1.055 25%, 1.028 31%, 0.992 41%, 0.995 52%, 1.003 68%, 1);
+  --dur: 260ms;
 
   accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -149,7 +165,7 @@ h3 {
   font-family: var(--font-display);
   font-weight: 500;
   color: var(--ink);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.036em;
   text-wrap: balance;
 }
 
@@ -160,10 +176,14 @@ figcaption {
   text-wrap: pretty;
 }
 
+.accent-dot {
+  color: var(--accent);
+}
+
 .mono-spec,
 .mono-meta {
   font-family: var(--font-mono);
-  font-size: 0.84em;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -172,7 +192,8 @@ figcaption {
   color: var(--ink-soft);
 }
 
-.plate-play-btn:hover .mono-meta {
+.plate-play-btn:hover .mono-meta,
+.btn-primary .mono-meta {
   color: var(--accent-ink);
 }
 
@@ -193,7 +214,7 @@ figcaption {
   position: absolute;
   inset-block-start: -100px;
   inset-inline-start: 16px;
-  z-index: 120;
+  z-index: 200;
   padding: 12px 16px;
   background-color: var(--accent);
   color: var(--accent-ink);
@@ -208,13 +229,12 @@ figcaption {
 
 .shell {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1240px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 40px);
+  padding-inline: clamp(16px, 4vw, 44px);
 }
 
-/* Prevent CSS Grid / Flex children from forcing horizontal overflow on 320px screens */
-.hero-grid > *,
+.hero-layout > *,
 .reel-grid > *,
 .workbench-grid > *,
 .workbench-side > *,
@@ -226,130 +246,264 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   1. Cinematic Maison Intro Curtain (~1.0s non-blocking, zero divider bars)
+   1. Persistent WebGL2 World Layers (z: 0 back -> z: 1 canvas/vignette -> z: 2 UI)
    ------------------------------------------------------------------------- */
-.maison-veil {
+.world-back {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.atmo-bloom {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(62% 54% at 74% 38%, rgba(124, 92, 232, 0.16), transparent 68%),
+    radial-gradient(50% 46% at 22% 76%, rgba(216, 199, 166, 0.09), transparent 72%);
+}
+
+.cad-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.cad-ticks {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M80 75v10M75 80h10' stroke='rgba(216,199,166,0.18)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.ghost-wordmark {
+  position: absolute;
+  inset-inline: 0;
+  top: 56%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3.6rem, 11.5vw, 10.8rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: rgba(245, 243, 238, 0.045);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.stage-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: radial-gradient(84% 78% at 50% 46%, rgba(6, 7, 10, 0) 36%, rgba(6, 7, 10, 0.78) 100%);
+}
+
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.ui-shell {
+  position: relative;
+  z-index: 2;
+}
+
+/* -------------------------------------------------------------------------
+   2. High-Energy Wireframe-Scan Intro HUD (sits transparently over WebGL2!)
+   ------------------------------------------------------------------------- */
+.intro-hud {
   display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.intro-pending .maison-veil {
+html.intro-active .intro-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 4vw, 40px);
+  background-color: rgba(6, 7, 10, 0.34);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 420ms var(--e-out);
+}
+
+html.intro-active .ui-shell {
+  opacity: 0.08;
+  transition: opacity 480ms var(--e-out);
+}
+
+html.intro-settled .ui-shell,
+html.still-mode .ui-shell {
+  opacity: 1;
+}
+
+.intro-hud-top,
+.intro-hud-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.intro-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.intro-title,
+.intro-telemetry,
+.intro-specs {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.intro-telemetry {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.intro-counter {
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-reticle {
+  position: relative;
+  width: min(360px, 72vw);
+  height: min(440px, 52vh);
+  margin: auto;
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+}
+
+.rc-tl {
+  top: 0;
+  left: 0;
+  border-top: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+}
+
+.rc-tr {
+  top: 0;
+  right: 0;
+  border-top: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+}
+
+.rc-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+}
+
+.rc-br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+}
+
+.intro-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+/* -------------------------------------------------------------------------
+   3. Magnetic Custom Studio Cursor (Fine Pointer Desktop Only)
+   ------------------------------------------------------------------------- */
+.studio-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .studio-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 150;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    background-color: var(--veil);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(216, 199, 166, 0.55);
+    background-color: rgba(6, 7, 10, 0.12);
     pointer-events: none;
-    animation: maison-curtain-lift 460ms var(--ease-atelier) 560ms forwards;
-  }
-
-  .maison-veil-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: 24px;
-  }
-
-  .maison-monogram {
-    color: var(--ink);
     opacity: 0;
-    transform: translateY(8px);
-    animation: maison-mark-in 300ms var(--ease-atelier) 40ms forwards;
+    transform: translate(-50%, -50%);
+    transition: width 220ms var(--e-out), height 220ms var(--e-out), background-color 220ms var(--e-out), border-color 220ms var(--e-out), opacity 180ms linear;
   }
 
-  .maison-wordmark {
-    font-family: var(--font-display);
+  .studio-cursor[data-visible="true"] {
+    opacity: 1;
+  }
+
+  .studio-cursor[data-label="true"] {
+    width: 70px;
+    height: 70px;
+    background-color: rgba(14, 16, 22, 0.86);
+    border-color: var(--accent);
+  }
+
+  .studio-cursor-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
     font-weight: 500;
-    font-size: 1.125rem;
-    letter-spacing: -0.02em;
-    color: var(--ink-muted);
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(8px);
-    animation: maison-word-rise 320ms var(--ease-atelier) 160ms forwards;
-  }
-
-  html.intro-pending .hero-img {
-    animation: maison-hero-settle 1020ms var(--ease-atelier) 160ms both;
-  }
-
-  html.intro-pending .hero-title {
-    animation: maison-copy-rise 660ms var(--ease-atelier) 280ms both;
-  }
-
-  html.intro-pending .hero-lead {
-    animation: maison-copy-fade 600ms var(--ease-atelier) 380ms both;
-  }
-
-  html.intro-pending .hero-actions,
-  html.intro-pending .hero-facts {
-    animation: maison-copy-fade 600ms var(--ease-atelier) 460ms both;
+    letter-spacing: 0.08em;
+    color: var(--accent);
   }
 }
 
-@keyframes maison-mark-in {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes maison-word-rise {
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0% 0);
-    transform: translateY(0);
-  }
-}
-
-@keyframes maison-curtain-lift {
-  to {
-    transform: translateY(-101%);
-  }
-}
-
-@keyframes maison-hero-settle {
-  from {
-    transform: scale(1.06);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes maison-copy-rise {
-  from {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0% 0);
-    transform: translateY(0);
-  }
-}
-
-@keyframes maison-copy-fade {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@media (prefers-reduced-motion: reduce) {
+  .studio-cursor {
+    display: none;
   }
 }
 
 /* -------------------------------------------------------------------------
-   2. Header, Shrinking Bar & Champagne Scroll Progress Thread
+   4. Sticky Shrinking Header + Persistent Web Audio Bar + Scroll Progress
    ------------------------------------------------------------------------- */
 .site-header {
   position: relative;
-  background-color: var(--bg);
+  background-color: rgba(6, 7, 10, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -358,17 +512,30 @@ figcaption {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 14px;
-  padding-block: 8px;
-  transition: padding-block var(--dur) var(--ease);
+  gap: 4px 12px;
+  padding-block: 6px;
+  transition: height var(--dur) var(--e-out);
 }
 
 .brand {
+  order: 1;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
   text-decoration: none;
+}
+
+.site-nav {
+  order: 3;
+  flex: 1 0 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .brand-mark {
@@ -378,7 +545,7 @@ figcaption {
   border: 1px solid var(--border-control);
   object-fit: cover;
   flex: none;
-  transition: transform var(--dur) var(--ease);
+  transition: scale var(--dur) var(--e-out);
 }
 
 .brand-name {
@@ -393,9 +560,10 @@ figcaption {
   list-style: none;
   padding: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 2px;
 }
 
 .nav-list a {
@@ -405,19 +573,100 @@ figcaption {
   min-width: 44px;
   min-height: 44px;
   padding: 0 6px;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 450;
   letter-spacing: -0.01em;
   color: var(--ink-muted);
   text-decoration: none;
+  white-space: nowrap;
   border-radius: var(--radius-sm);
-  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  transition: color var(--dur) var(--e-out), background-color var(--dur) var(--e-out);
 }
 
 .nav-list a:hover,
 .nav-list a:focus-visible {
   color: var(--ink);
   background-color: var(--surface);
+}
+
+/* Web Audio Sound & Volume Control */
+.audio-bar {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 4px;
+  min-height: 44px;
+  background-color: rgba(14, 16, 22, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+}
+
+.audio-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+.audio-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.eq-b {
+  width: 2px;
+  height: 4px;
+  background-color: currentColor;
+  transform-origin: bottom;
+}
+
+.audio-toggle[aria-pressed="true"] .eq-1 {
+  animation: eq-bounce 0.72s var(--e-inout) infinite alternate;
+}
+
+.audio-toggle[aria-pressed="true"] .eq-2 {
+  animation: eq-bounce 0.56s var(--e-inout) 0.14s infinite alternate;
+}
+
+.audio-toggle[aria-pressed="true"] .eq-3 {
+  animation: eq-bounce 0.82s var(--e-inout) 0.08s infinite alternate;
+}
+
+.audio-toggle[aria-pressed="true"] .eq-4 {
+  animation: eq-bounce 0.64s var(--e-inout) 0.22s infinite alternate;
+}
+
+@keyframes eq-bounce {
+  from { height: 4px; }
+  to { height: 14px; }
+}
+
+.audio-volume {
+  width: 60px;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 440px) {
+  .audio-volume {
+    display: none;
+  }
 }
 
 .scroll-progress {
@@ -432,7 +681,7 @@ figcaption {
   pointer-events: none;
 }
 
-@media (min-width: 680px) {
+@media (min-width: 820px) {
   .site-header {
     position: sticky;
     top: 0;
@@ -441,24 +690,35 @@ figcaption {
 
   .header-inner {
     flex-wrap: nowrap;
-    height: 66px;
+    height: 70px;
     padding-block: 0;
   }
 
+  .site-nav {
+    order: 2;
+    flex: 0 1 auto;
+    overflow: visible;
+  }
+
+  .audio-bar {
+    order: 3;
+    padding: 0 10px 0 4px;
+  }
+
   .site-header[data-scrolled="true"] .header-inner {
-    height: 52px;
+    height: 54px;
   }
 
   .site-header[data-scrolled="true"] .brand-mark {
-    transform: scale(0.9);
+    scale: 0.9;
   }
 
   .nav-list {
-    gap: 10px;
+    gap: 8px;
   }
 
   .nav-list a {
-    padding: 0 11px;
+    padding: 0 10px;
     font-size: 0.90625rem;
   }
 
@@ -473,12 +733,8 @@ figcaption {
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     @keyframes grow-scroll-progress {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
     }
 
     .scroll-progress {
@@ -489,141 +745,68 @@ figcaption {
 
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     @keyframes shrink-header-bar {
-      to {
-        height: 52px;
-      }
+      to { height: 54px; }
     }
 
     @keyframes shrink-header-mark {
-      to {
-        transform: scale(0.9);
-      }
+      to { scale: 0.9; }
     }
 
     @keyframes sync-scroll-padding {
-      to {
-        scroll-padding-top: 60px;
-      }
+      to { scroll-padding-top: 60px; }
     }
 
-    @media (min-width: 680px) {
+    @media (min-width: 820px) {
       html {
-        scroll-padding-top: 74px;
+        scroll-padding-top: 76px;
         animation: sync-scroll-padding auto linear both;
         animation-timeline: scroll(block root);
-        animation-range: 0px 120px;
+        animation-range: 0px 140px;
       }
 
       .header-inner {
         animation: shrink-header-bar auto linear both;
         animation-timeline: scroll(block root);
-        animation-range: 0px 120px;
+        animation-range: 0px 140px;
       }
 
       .brand-mark {
         animation: shrink-header-mark auto linear both;
         animation-timeline: scroll(block root);
-        animation-range: 0px 120px;
+        animation-range: 0px 140px;
       }
     }
   }
 }
 
 /* -------------------------------------------------------------------------
-   3. Sections & Scroll-Driven Entry Choreography
-   ------------------------------------------------------------------------- */
-.section {
-  padding-block: clamp(56px, 8vw, 108px);
-  border-top: 1px solid var(--border);
-  scroll-margin-top: 68px;
-}
-
-.section-head {
-  max-width: 60ch;
-  margin-bottom: clamp(28px, 4vw, 48px);
-}
-
-.section-head h2 {
-  font-size: clamp(1.75rem, 3.4vw, 2.55rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.032em;
-  margin-bottom: 12px;
-}
-
-.section-intro {
-  color: var(--ink-muted);
-  font-size: 1.03125rem;
-  line-height: 1.6;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes atelier-rise {
-      from {
-        transform: translateY(20px);
-      }
-      to {
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes atelier-media-settle {
-      from {
-        transform: scale(1.05);
-      }
-      to {
-        transform: scale(1);
-      }
-    }
-
-    .reveal-rise {
-      animation: atelier-rise auto linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 65%;
-    }
-
-    .media-settle .reel-poster,
-    .media-settle .proof-sheet-img {
-      animation: atelier-media-settle auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 42%;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html.js-scroll-fallback .reveal-rise {
-    transform: translateY(16px);
-    transition: transform 560ms var(--ease-atelier);
-  }
-
-  html.js-scroll-fallback .reveal-rise.is-inview {
-    transform: translateY(0);
-  }
-}
-
-/* -------------------------------------------------------------------------
-   4. Buttons & Controls
+   5. Buttons & Shader-Sheen Cursor Light (--mx / --my)
    ------------------------------------------------------------------------- */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-inline-size: 44px;
   min-block-size: 44px;
-  padding: 10px 18px;
+  padding: 11px 20px;
   font-family: var(--font-body);
   font-size: 0.90625rem;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   line-height: 1.2;
   text-decoration: none;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition: background-color var(--dur) var(--e-out), border-color var(--dur) var(--e-out), color var(--dur) var(--e-out), translate 320ms var(--e-out);
+}
+
+.btn > * {
+  position: relative;
+  z-index: 2;
 }
 
 .btn-primary {
@@ -635,10 +818,11 @@ figcaption {
 .btn-primary:hover {
   background-color: var(--accent-hover);
   border-color: var(--accent-hover);
+  translate: 0 -2px;
 }
 
 .btn-secondary {
-  background-color: var(--surface);
+  background-color: rgba(14, 16, 22, 0.88);
   color: var(--ink);
   border-color: var(--border-control);
 }
@@ -646,6 +830,26 @@ figcaption {
 .btn-secondary:hover {
   background-color: var(--surface-alt);
   border-color: var(--accent);
+  translate: 0 -2px;
+}
+
+.btn:active {
+  translate: 0 0;
+}
+
+.shader-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background-image: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.24), transparent 72%);
+  transition: opacity 240ms var(--e-out);
+}
+
+.shader-btn:hover::after {
+  opacity: 1;
 }
 
 .plate-play-btn {
@@ -653,22 +857,22 @@ figcaption {
   inset-block-end: 14px;
   inset-inline-start: 14px;
   z-index: 3;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-inline-size: 44px;
   min-block-size: 44px;
-  padding: 10px 14px;
-  background-color: #0c0e14;
+  padding: 10px 15px;
+  background-color: rgba(10, 12, 18, 0.92);
   color: var(--ink);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
   font-size: 0.84375rem;
   font-weight: 500;
-  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition: background-color var(--dur) var(--e-out), border-color var(--dur) var(--e-out), color var(--dur) var(--e-out);
 }
 
 .plate-play-btn:hover {
@@ -678,35 +882,103 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   5. Hero, Architectural Corner Brackets & Opposing Parallax Drift
+   6. Act 1: Oversized BYND-Volume Hero + Physics-Based Spring Entrance
    ------------------------------------------------------------------------- */
 .hero {
-  padding-block: clamp(32px, 6vw, 76px) clamp(48px, 7vw, 96px);
-  overflow: clip;
-  scroll-margin-top: 68px;
+  min-height: calc(100svh - 70px);
+  display: flex;
+  align-items: flex-end;
+  padding-block: clamp(248px, 34svh, 296px) clamp(40px, 6vw, 72px);
+  scroll-margin-top: 72px;
 }
 
-.hero-grid {
+.hero-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(28px, 5vw, 64px);
-  align-items: center;
+  gap: clamp(24px, 5vw, 48px);
+  align-items: end;
 }
 
-.hero-copy h1 {
-  font-size: clamp(2.05rem, 4.7vw, 3.65rem);
+.hero-copy {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background-color: rgba(6, 7, 10, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hero-title {
+  font-size: clamp(2.15rem, 5.4vw, 4.75rem);
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.036em;
-  max-width: 14.5ch;
-  margin-bottom: 18px;
+  line-height: 0.99;
+  letter-spacing: -0.042em;
+  max-width: 13.5ch;
+  margin-bottom: 20px;
+  perspective: 900px;
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.line-inner {
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+/* Kinetic 3D perspective unmask powered by physics-based linear() spring easing */
+@media (prefers-reduced-motion: no-preference) {
+  html.intro-active .line-inner {
+    opacity: 0;
+    transform: translateY(108%) rotateX(-72deg);
+  }
+
+  html.intro-settled .line-inner {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+    transition:
+      opacity 580ms ease-out,
+      transform 920ms ease-out;
+    transition-timing-function: ease-out, var(--spring-ease);
+  }
+
+  html.intro-settled .line-2 { transition-delay: 75ms; }
+  html.intro-settled .line-3 { transition-delay: 150ms; }
+
+  html.intro-active .enter {
+    opacity: 0;
+    translate: 0 20px;
+  }
+
+  html.intro-settled .enter {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 640ms var(--e-out), translate 760ms var(--e-out);
+  }
+
+  html.intro-settled .d2 { transition-delay: 200ms; }
+  html.intro-settled .d3 { transition-delay: 290ms; }
+  html.intro-settled .d4 { transition-delay: 370ms; }
+
+  /* Clear stagger delays once settled so hover transitions never lag */
+  html.delays-cleared .enter,
+  html.delays-cleared .line-inner,
+  html.still-mode .enter,
+  html.still-mode .line-inner {
+    transition: none;
+    transition-delay: 0s;
+    opacity: 1;
+    translate: 0 0;
+    transform: none;
+  }
 }
 
 .hero-lead {
   color: var(--ink-muted);
-  font-size: clamp(1rem, 1.4vw, 1.125rem);
-  line-height: 1.6;
-  max-width: 48ch;
+  font-size: clamp(1.02rem, 1.45vw, 1.1875rem);
+  line-height: 1.56;
+  max-width: 46ch;
   margin-bottom: 28px;
 }
 
@@ -714,157 +986,296 @@ figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 
 .hero-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  gap: 12px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 14px 18px;
   padding-top: 20px;
   border-top: 1px solid var(--border);
-  max-width: 480px;
+  max-width: 560px;
 }
 
 .fact-item dt {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--ink-soft);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .fact-item dd {
-  font-size: 0.9375rem;
+  font-size: 0.90625rem;
   font-weight: 500;
-  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
-.hero-figure {
-  width: 100%;
-  max-width: 460px;
-  margin-inline: auto;
+.hero-stage-spacer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 18px;
+  min-height: 300px;
+  cursor: grab;
 }
 
-.arch-frame {
+.hero-stage-spacer:active {
+  cursor: grabbing;
+}
+
+/* Compact high-priority LCP studio still + play trigger tucked beside the live 3D flacon */
+.hero-lcp-thumb {
   position: relative;
-  padding: 10px;
-}
-
-.arch-corner {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-}
-
-.arch-tl {
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  border-top: 1px solid var(--accent);
-  border-left: 1px solid var(--accent);
-}
-
-.arch-tr {
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  border-top: 1px solid var(--accent);
-  border-right: 1px solid var(--accent);
-}
-
-.arch-bl {
-  inset-block-end: 0;
-  inset-inline-start: 0;
-  border-bottom: 1px solid var(--accent);
-  border-left: 1px solid var(--accent);
-}
-
-.arch-br {
-  inset-block-end: 0;
-  inset-inline-end: 0;
-  border-bottom: 1px solid var(--accent);
-  border-right: 1px solid var(--accent);
-}
-
-.hero-plate {
-  position: relative;
+  width: 152px;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background-color: var(--surface-media);
-  aspect-ratio: 4 / 5;
 }
 
-.hero-img {
+.hero-lcp-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 620ms var(--ease);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-plate:hover .hero-img {
-    transform: scale(1.02);
-  }
+.hero-thumb-play {
+  position: absolute;
+  inset-block-end: 6px;
+  inset-inline: 6px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: rgba(8, 9, 13, 0.9);
+  color: var(--ink);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--e-out), color var(--dur) var(--e-out), border-color var(--dur) var(--e-out);
 }
 
-.plate-caption {
-  margin-top: 10px;
-  font-size: 0.84375rem;
+.hero-thumb-play:hover {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   color: var(--ink-soft);
 }
 
-@media (min-width: 900px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
-    gap: 64px;
+.scroll-cue-line {
+  width: 1px;
+  height: 40px;
+  background-color: var(--accent);
+  transform-origin: top;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still-mode) .scroll-cue-line {
+    animation: cue-pulse 2s var(--e-inout) infinite;
+  }
+}
+
+@keyframes cue-pulse {
+  0% { transform: scaleY(0.15); opacity: 0.35; }
+  50% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0.15); opacity: 0.35; }
+}
+
+@media (min-width: 920px) {
+  .hero {
+    align-items: center;
+    padding-block: clamp(36px, 5vw, 72px) clamp(44px, 6vw, 80px);
   }
 
-  .hero-figure {
-    max-width: 100%;
-    margin-inline: 0;
+  .hero-copy {
+    padding: 0;
+    background-color: transparent;
+    border: 0;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      .hero {
-        view-timeline: --hero-tl block;
-      }
+  .hero-layout {
+    grid-template-columns: minmax(0, 1.18fr) minmax(260px, 0.82fr);
+    align-items: end;
+  }
 
-      @keyframes hero-parallax-up {
-        to {
-          transform: translateY(-28px);
-        }
-      }
-
-      @keyframes hero-parallax-down {
-        to {
-          transform: translateY(24px);
-        }
-      }
-
-      .hero-parallax-copy {
-        animation: hero-parallax-up auto linear both;
-        animation-timeline: --hero-tl;
-        animation-range: exit 0% exit 100%;
-      }
-
-      .hero-parallax-plate {
-        animation: hero-parallax-down auto linear both;
-        animation-timeline: --hero-tl;
-        animation-range: exit 0% exit 100%;
-      }
-    }
+  .hero-stage-spacer {
+    min-height: 520px;
   }
 }
 
 /* -------------------------------------------------------------------------
-   6. Selected Commercials
+   7. Kinetic Studio Marquee Strip (Pausable for WCAG 2.2.2)
+   ------------------------------------------------------------------------- */
+.marquee-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-color: rgba(10, 12, 17, 0.86);
+  overflow: hidden;
+}
+
+.marquee-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 14px;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 48px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still-mode) .marquee-track {
+    animation: marquee-scroll 30s linear infinite;
+  }
+
+  .marquee-track[data-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.marquee-list li {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.marquee-toggle {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  background-color: var(--surface);
+  color: var(--accent);
+  border: 0;
+  border-left: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.marquee-toggle:hover {
+  background-color: var(--surface-alt);
+}
+
+/* -------------------------------------------------------------------------
+   8. Sections & Scroll-Driven Choreography
+   ------------------------------------------------------------------------- */
+.section {
+  padding-block: clamp(64px, 9vw, 124px);
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 70px;
+}
+
+.section-head {
+  max-width: 64ch;
+  margin-bottom: clamp(32px, 4.5vw, 56px);
+}
+
+.section-head h2 {
+  font-size: clamp(2.1rem, 4.8vw, 3.85rem);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  margin-bottom: 14px;
+}
+
+.section-intro {
+  color: var(--ink-muted);
+  font-size: 1.0625rem;
+  line-height: 1.58;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes atelier-rise {
+      from { transform: translateY(24px); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes atelier-slide-x {
+      from { transform: translateX(-28px); }
+      to { transform: translateX(0); }
+    }
+
+    @keyframes atelier-media-settle {
+      from { transform: scale(1.06); }
+      to { transform: scale(1); }
+    }
+
+    html:not(.still-mode) .reveal-rise {
+      animation: atelier-rise auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+
+    html:not(.still-mode) .reveal-slide {
+      animation: atelier-slide-x auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    html:not(.still-mode) .media-settle .reel-poster,
+    html:not(.still-mode) .media-settle .proof-sheet-img {
+      animation: atelier-media-settle auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js-scroll-fallback:not(.still-mode) .reveal-rise {
+    transform: translateY(18px);
+    transition: transform 560ms var(--e-out);
+  }
+
+  html.js-scroll-fallback:not(.still-mode) .reveal-slide {
+    transform: translateX(-22px);
+    transition: transform 560ms var(--e-out);
+  }
+
+  html.js-scroll-fallback .reveal-rise.is-inview,
+  html.js-scroll-fallback .reveal-slide.is-inview {
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   9. Act 2: Selected Commercials (Interactive Spotlight Reveal + Tilt)
    ------------------------------------------------------------------------- */
 .reel-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(32px, 4vw, 48px);
+  gap: clamp(28px, 4vw, 44px);
 }
 
 .reel-card {
@@ -874,11 +1285,26 @@ figcaption {
   gap: 20px;
 }
 
+.reel-card-panel {
+  padding: clamp(14px, 2vw, 20px);
+  background-color: rgba(14, 16, 22, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur) var(--e-out), translate 360ms var(--e-out);
+}
+
+.reel-card-panel:hover {
+  border-color: var(--border-control);
+  translate: 0 -4px;
+}
+
 .reel-stage,
 .timelapse-stage {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background-color: var(--surface-media);
   aspect-ratio: 3 / 4;
@@ -903,7 +1329,7 @@ figcaption {
 .reel-preview {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 320ms var(--ease);
+  transition: opacity 320ms var(--e-out);
 }
 
 .reel-stage[data-playing="true"] .reel-preview,
@@ -911,11 +1337,36 @@ figcaption {
   opacity: 1;
 }
 
+/* Pointer-tracking CSS mask spotlight (interactive-content-reveal) */
+.reel-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: 1px solid rgba(216, 199, 166, 0.45);
+  background-color: rgba(149, 118, 245, 0.14);
+  transition: --spot-inner 220ms var(--e-inout), --spot-outer 220ms var(--e-inout);
+  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), black var(--spot-inner, 0px), transparent var(--spot-outer, 0px));
+  mask-image: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), black var(--spot-inner, 0px), transparent var(--spot-outer, 0px));
+  mask-repeat: no-repeat;
+}
+
+.reel-stage:hover {
+  --spot-inner: 64px;
+  --spot-outer: 185px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-spotlight {
+    transition: none;
+  }
+}
+
 .reel-body h3 {
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
   font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   margin-bottom: 10px;
 }
 
@@ -931,7 +1382,7 @@ figcaption {
 
 .spec-row {
   display: grid;
-  grid-template-columns: minmax(84px, 110px) 1fr;
+  grid-template-columns: minmax(84px, 108px) 1fr;
   gap: 12px;
   padding-block: 10px;
   border-bottom: 1px solid var(--border);
@@ -955,7 +1406,140 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   7. Real Bottle Proof: Interactive Clay-to-Final Scrubber + Timelapse
+   10. Act 3: Interactive Exploded 3D Product Stage & Live Shader Dock
+   ------------------------------------------------------------------------- */
+.stage-3d-section {
+  min-height: 82svh;
+  display: flex;
+  align-items: center;
+}
+
+.stage-3d-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.stage-3d-section .section-head {
+  padding: 20px 22px;
+  background-color: rgba(6, 7, 10, 0.84);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 0;
+}
+
+@media (min-width: 960px) {
+  .stage-3d-layout {
+    grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr);
+    gap: 36px;
+    align-items: stretch;
+  }
+
+  .stage-3d-section .section-head {
+    align-self: center;
+  }
+}
+
+.orbit-capture-pad {
+  position: relative;
+  min-height: clamp(420px, 60svh, 600px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(14px, 2.2vw, 24px);
+  border: 1px solid rgba(216, 199, 166, 0.22);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.orbit-capture-pad:active {
+  cursor: grabbing;
+}
+
+.orbit-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.orbit-readout {
+  padding: 5px 10px;
+  background-color: rgba(10, 12, 18, 0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+}
+
+.orbit-hud-center {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  background-color: rgba(10, 12, 18, 0.82);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.viewport-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: center;
+  padding: 8px;
+  background-color: rgba(10, 12, 18, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+}
+
+.dock-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  background-color: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--e-out), color var(--dur) var(--e-out), border-color var(--dur) var(--e-out);
+}
+
+.dock-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.dock-btn[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--accent-ink);
+  border-color: var(--ink);
+}
+
+.dock-btn-accent {
+  color: var(--accent);
+  border-color: rgba(216, 199, 166, 0.45);
+}
+
+.dock-btn-accent[aria-pressed="true"] {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* -------------------------------------------------------------------------
+   11. Real Bottle Proof: 7-Angle Sheet + Clay-to-Final Scrubber + Timelapse
    ------------------------------------------------------------------------- */
 .proof-sheet {
   overflow: hidden;
@@ -968,6 +1552,12 @@ figcaption {
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background-color: var(--surface-media);
+}
+
+.plate-caption {
+  margin-top: 10px;
+  font-size: 0.84375rem;
+  color: var(--ink-soft);
 }
 
 .workbench-grid {
@@ -1033,14 +1623,8 @@ figcaption {
   pointer-events: none;
 }
 
-.scrubber-tag-left {
-  inset-inline-start: 12px;
-}
-
-.scrubber-tag-right {
-  inset-inline-end: 12px;
-  color: var(--accent);
-}
+.scrubber-tag-left { inset-inline-start: 12px; }
+.scrubber-tag-right { inset-inline-end: 12px; color: var(--accent); }
 
 .scrubber-divider {
   position: absolute;
@@ -1080,12 +1664,14 @@ figcaption {
   z-index: 5;
 }
 
-.timelapse-card {
-  width: 100%;
-}
+.timelapse-card { width: 100%; }
+.timelapse-stage { aspect-ratio: 4 / 3; }
 
-.timelapse-stage {
-  aspect-ratio: 4 / 3;
+.proof-copy {
+  padding: clamp(20px, 2.5vw, 28px);
+  background-color: rgba(14, 16, 22, 0.88);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .proof-copy h3 {
@@ -1125,7 +1711,7 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   8. Scroll-Tracked 4-Step Atelier Process Timeline (IBM Plex Mono tabular)
+   12. 4-Step Atelier Process Timeline
    ------------------------------------------------------------------------- */
 .process-track {
   position: relative;
@@ -1150,20 +1736,14 @@ figcaption {
 
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .process-track {
-      view-timeline: --process-tl block;
-    }
+    .process-track { view-timeline: --process-tl block; }
 
     @keyframes grow-process-spine {
-      from {
-        transform: scaleY(0);
-      }
-      to {
-        transform: scaleY(1);
-      }
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
     }
 
-    .process-spine-fill {
+    html:not(.still-mode) .process-spine-fill {
       animation: grow-process-spine auto linear both;
       animation-timeline: --process-tl;
       animation-range: entry 20% exit 65%;
@@ -1176,7 +1756,6 @@ figcaption {
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
   border-top: 1px solid var(--border);
 }
 
@@ -1185,8 +1764,9 @@ figcaption {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  padding-block: clamp(22px, 3vw, 32px);
+  padding-block: clamp(22px, 3vw, 34px);
   border-bottom: 1px solid var(--border);
+  background-color: rgba(6, 7, 10, 0.45);
 }
 
 .process-step::before {
@@ -1199,7 +1779,7 @@ figcaption {
   background-color: var(--bg);
   border: 1.5px solid var(--border-control);
   border-radius: 2px;
-  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  transition: background-color var(--dur) var(--e-out), border-color var(--dur) var(--e-out);
 }
 
 .process-step[data-active="true"]::before {
@@ -1211,10 +1791,10 @@ figcaption {
   display: flex;
   align-items: baseline;
   gap: 14px;
-  font-size: clamp(1.2rem, 1.85vw, 1.45rem);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
   font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
 }
 
 .step-num {
@@ -1224,7 +1804,7 @@ figcaption {
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
   flex: none;
-  transition: color var(--dur) var(--ease);
+  transition: color var(--dur) var(--e-out);
 }
 
 .process-step[data-active="true"] .step-num {
@@ -1245,7 +1825,7 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   9. Launch Kits
+   13. Launch Kits & Inquiry Desk
    ------------------------------------------------------------------------- */
 .kits-grid {
   display: grid;
@@ -1256,8 +1836,10 @@ figcaption {
 .kit-card {
   display: flex;
   flex-direction: column;
-  padding: clamp(22px, 3vw, 34px);
-  background-color: var(--surface);
+  padding: clamp(24px, 3.2vw, 36px);
+  background-color: rgba(14, 16, 22, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
@@ -1267,10 +1849,10 @@ figcaption {
 }
 
 .kit-card h3 {
-  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-size: clamp(1.4rem, 2.3vw, 1.75rem);
   font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.028em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   margin-bottom: 10px;
 }
 
@@ -1311,9 +1893,6 @@ figcaption {
   }
 }
 
-/* -------------------------------------------------------------------------
-   10. Inquiry Section & Invoker Copy Buttons
-   ------------------------------------------------------------------------- */
 .inquiry-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1322,7 +1901,7 @@ figcaption {
 
 .inquiry-channels h3,
 .inquiry-template h3 {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 500;
   letter-spacing: -0.025em;
   margin-bottom: 14px;
@@ -1334,7 +1913,9 @@ figcaption {
   align-items: center;
   gap: 12px 16px;
   padding: 18px;
-  background-color: var(--surface);
+  background-color: rgba(14, 16, 22, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   margin-bottom: 20px;
@@ -1343,7 +1924,6 @@ figcaption {
 .email-address {
   font-family: var(--font-mono);
   font-size: clamp(0.875rem, 1.8vw, 0.96875rem);
-  font-weight: 400;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -1369,7 +1949,7 @@ figcaption {
   border-bottom: 1px solid var(--border);
   text-decoration: none;
   color: var(--ink-muted);
-  transition: color var(--dur) var(--ease);
+  transition: color var(--dur) var(--e-out);
 }
 
 .channel-link:hover,
@@ -1386,13 +1966,13 @@ figcaption {
   margin-bottom: 14px;
 }
 
-.template-bar h3 {
-  margin-bottom: 0;
-}
+.template-bar h3 { margin-bottom: 0; }
 
 .brief-pre {
   padding: 18px;
-  background-color: var(--surface);
+  background-color: rgba(14, 16, 22, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--ink);
@@ -1413,22 +1993,15 @@ figcaption {
   max-width: 100%;
 }
 
-.copy-glyph-done {
-  display: none;
-}
+.copy-glyph-done { display: none; }
 
 .copy-button[data-copied] {
   border-color: var(--success);
   color: var(--success);
 }
 
-.copy-button[data-copied] .copy-glyph-default {
-  display: none;
-}
-
-.copy-button[data-copied] .copy-glyph-done {
-  display: block;
-}
+.copy-button[data-copied] .copy-glyph-default { display: none; }
+.copy-button[data-copied] .copy-glyph-done { display: block; }
 
 .copy-button[data-failed] {
   border-color: var(--error);
@@ -1443,13 +2016,13 @@ figcaption {
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
-  transition: opacity 160ms var(--ease);
+  transition: opacity 160ms var(--e-out);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .copy-tip {
     transform: translateY(2px);
-    transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    transition: opacity 180ms var(--e-out), transform 180ms var(--e-out);
   }
 
   .copy-button[data-copied] + .copy-tip,
@@ -1458,15 +2031,8 @@ figcaption {
   }
 }
 
-.copy-button[data-copied] + .copy-tip {
-  opacity: 1;
-  color: var(--success);
-}
-
-.copy-button[data-failed] + .copy-tip {
-  opacity: 1;
-  color: var(--error);
-}
+.copy-button[data-copied] + .copy-tip { opacity: 1; color: var(--success); }
+.copy-button[data-failed] + .copy-tip { opacity: 1; color: var(--error); }
 
 @media (min-width: 860px) {
   .inquiry-grid {
@@ -1476,12 +2042,12 @@ figcaption {
 }
 
 /* -------------------------------------------------------------------------
-   11. Footer
+   14. Footer & Top-Layer Cinema Lightbox (<dialog>)
    ------------------------------------------------------------------------- */
 .site-footer {
   border-top: 1px solid var(--border);
   padding-block: 28px 40px;
-  background-color: var(--bg);
+  background-color: rgba(6, 7, 10, 0.92);
 }
 
 .footer-inner {
@@ -1523,9 +2089,6 @@ figcaption {
   color: var(--accent);
 }
 
-/* -------------------------------------------------------------------------
-   12. Top-Layer Cinema Lightbox (<dialog> + @starting-style + allow-discrete)
-   ------------------------------------------------------------------------- */
 .reel-dialog {
   width: min(500px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
@@ -1535,12 +2098,12 @@ figcaption {
   color: var(--ink);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.72);
   overflow: hidden;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 280ms;
-  transition-timing-function: var(--ease-atelier);
+  transition-timing-function: var(--e-out);
   transition-behavior: allow-discrete;
 }
 
@@ -1551,10 +2114,10 @@ figcaption {
 }
 
 .reel-dialog::backdrop {
-  background-color: rgba(6, 7, 10, 0);
+  background-color: rgba(4, 5, 8, 0);
   transition-property: background-color, display, overlay;
   transition-duration: 280ms;
-  transition-timing-function: var(--ease-atelier);
+  transition-timing-function: var(--e-out);
   transition-behavior: allow-discrete;
 }
 
@@ -1581,12 +2144,12 @@ figcaption {
 }
 
 :is(.reel-dialog[open]):where(:not([data-closing]))::backdrop {
-  background-color: rgba(6, 7, 10, 0.9);
+  background-color: rgba(4, 5, 8, 0.9);
 }
 
 @starting-style {
   :is(.reel-dialog[open]):where(:not([data-closing]))::backdrop {
-    background-color: rgba(6, 7, 10, 0);
+    background-color: rgba(4, 5, 8, 0);
   }
 }
 
