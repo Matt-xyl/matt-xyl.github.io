@@ -218,6 +218,7 @@ for(const link of all('[data-film]')){
     if(e.ctrlKey||e.metaKey||e.shiftKey)return;
     e.preventDefault();
     movie.hidden=false;
+    movie.classList.toggle('wide',link.hasAttribute('data-wide'));
     sheet.hidden=true;
     movie.setAttribute('aria-label',link.getAttribute('aria-label'));
     movie.src=link.href;
@@ -233,6 +234,7 @@ viewer.addEventListener('close',()=>{
   if(!movie.hidden){
     movie.pause();
     movie.removeAttribute('src');
+    movie.classList.remove('wide');
     movie.load();
     movie.hidden=true;
   }

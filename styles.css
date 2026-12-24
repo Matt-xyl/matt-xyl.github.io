@@ -245,6 +245,7 @@ html:has(dialog[open]) { overflow: hidden }
 #menu { background: var(--stone) }
 #menu nav { display: grid; gap: 1.2svh; font-size: min(10vw,7svh); font-weight: 330; letter-spacing: -.045em }
 video { max-width: 100%; height: 91dvh; aspect-ratio: 9 / 16; background-color: #000 }
+video.wide { width: min(92vw,1280px); height: auto; max-height: 86dvh; aspect-ratio: 16 / 9 }
 /* Each view pairs the original photograph with the same angle in 3D. */
 .sheet { display: none; text-align: left }
 .sheet:target, .studying .sheet { display: block }
