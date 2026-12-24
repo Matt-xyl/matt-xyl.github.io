@@ -1,198 +1,100 @@
-/**
- * Matt-Xyl Studio Audio Engine (Web Audio API, zero external MP3 bloat).
- * Fm9 dark-luxury atmospheric chord drone matching ZARA W/END + scroll/orbit
- * reactive filter & volume + subtle glass/ceramic foley + automatic modal ducking.
- */
+// One gesture-created graph. Only the room passes through the ducking gain.
+// The films keep their own unmodified soundtrack and native volume controls.
 export class StudioAudioEngine {
-  constructor() {
-    this.ctx = null;
-    this.masterGain = null;
-    this.droneGain = null;
-    this.filter = null;
-    this.lfo = null;
-    this.oscs = [];
-    this.active = false;
-    this.ducked = false;
-    this.volume = 0.55;
-    this.energy = 0;
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
+  active=false;
+  ducked=false;
 
-  _init() {
-    if (this.ctx) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    this.ctx = ctx;
-
-    const master = ctx.createGain();
-    master.gain.value = 0.0001;
+  start(){
+    const Context=window.AudioContext || window.webkitAudioContext;
+    const ctx=this.ctx=new Context();
+    const master=this.master=ctx.createGain();
+    master.gain.value=0;
     master.connect(ctx.destination);
-    this.masterGain = master;
+    const tone=ctx.createBiquadFilter();
+    tone.type='lowpass';
+    tone.frequency.value=245;
+    tone.Q.value=.72;
+    tone.connect(master);
+    const breathe=ctx.createOscillator();
+    const depth=ctx.createGain();
+    breathe.frequency.value=.084;
+    depth.gain.value=54;
+    breathe.connect(depth).connect(tone.frequency);
+    breathe.start();
 
-    // Warm dark resonant lowpass sculpting the Fm9 drone
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 260;
-    filter.Q.value = 1.6;
-    filter.connect(master);
-    this.filter = filter;
-
-    const droneGain = ctx.createGain();
-    droneGain.gain.value = 0.22;
-    droneGain.connect(filter);
-    this.droneGain = droneGain;
-
-    // Fm9 voicing anchored on F1 (43.65 Hz — exact ZARA landing fundamental!)
-    // F1 (43.65), F2 (87.31), C3 (130.81), Ab3 (207.65), Eb4 (311.13), G4 (392.00)
-    const voices = [
-      { freq: 43.65, type: 'sine', gain: 0.42, detune: 0 },
-      { freq: 87.31, type: 'triangle', gain: 0.26, detune: -3 },
-      { freq: 130.81, type: 'sine', gain: 0.17, detune: 4 },
-      { freq: 207.65, type: 'triangle', gain: 0.11, detune: -5 },
-      { freq: 311.13, type: 'sine', gain: 0.06, detune: 6 },
-      { freq: 392.00, type: 'sine', gain: 0.04, detune: -4 }
-    ];
-
-    for (const v of voices) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = v.type;
-      osc.frequency.value = v.freq;
-      osc.detune.value = v.detune;
-      g.gain.value = v.gain;
-      osc.connect(g);
-      g.connect(droneGain);
+    // Slightly detuned partials sit around the bass note of the first film.
+    for(const [frequency,level,pan] of [[43.65,.078,0],[87.31,.086,-.31],
+      [87.47,.055,.37],[130.81,.046,.44],[207.65,.026,-.55],[392,.017,.23]]){
+      const osc=ctx.createOscillator();
+      const g=ctx.createGain(), position=ctx.createStereoPanner();
+      osc.frequency.value=frequency;
+      g.gain.value=level;
+      position.pan.value=pan;
+      osc.connect(g).connect(position).connect(tone);
       osc.start();
-      this.oscs.push(osc);
     }
-
-    // Slow organic breathing LFO on filter cutoff
-    if (!this.reducedMotion) {
-      const lfo = ctx.createOscillator();
-      const lfoGain = ctx.createGain();
-      lfo.type = 'sine';
-      lfo.frequency.value = 0.11;
-      lfoGain.gain.value = 45;
-      lfo.connect(lfoGain);
-      lfoGain.connect(filter.frequency);
-      lfo.start();
-      this.lfo = lfo;
+    const water=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
+    const samples=water.getChannelData(0);
+    for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*.29;
+    const stream=ctx.createBufferSource();
+    stream.buffer=water;
+    stream.loop=true;
+    stream.connect(tone);
+    stream.start();
+    // A short, diffuse stereo return for the glass and water transients.
+    const room=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.85),ctx.sampleRate);
+    for(let side=0;side<2;side++){
+      const taps=room.getChannelData(side);
+      for(let i=0;i<taps.length;i++)taps[i]=(Math.random()*2-1)*(1-i/taps.length)**3;
     }
+    this.returnBus=ctx.createConvolver();
+    this.returnBus.buffer=room;
+    this.returnBus.connect(master);
   }
 
-  _targetGain() {
-    if (!this.active) return 0.0001;
-    const base = Math.max(0.0001, this.volume * 0.48);
-    return this.ducked ? base * 0.08 : base;
+  mix(){
+    if(!this.ctx)return;
+    const now=this.ctx.currentTime;
+    const level=!this.active||document.hidden?0:this.ducked?.018:.36;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(level,now,this.ducked?.045:.13);
   }
 
-  async setEnabled(enabled) {
-    if (enabled) {
-      this._init();
-      if (!this.ctx) return false;
-      if (this.ctx.state === 'suspended') {
-        try {
-          await this.ctx.resume();
-        } catch {
-          return false;
-        }
-      }
-      this.active = true;
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(this._targetGain(), now, 0.22);
-      this.playTick(520, 0.06);
-      return true;
-    } else {
-      this.active = false;
-      if (this.ctx && this.masterGain) {
-        const now = this.ctx.currentTime;
-        this.masterGain.gain.cancelScheduledValues(now);
-        this.masterGain.gain.setTargetAtTime(0.0001, now, 0.16);
-      }
-      return false;
+  async toggle(){
+    if(!this.ctx)this.start();
+    if(this.ctx.state==='suspended')await this.ctx.resume();
+    this.active=!this.active;
+    this.mix();
+    if(this.active)this.transition(0,1);
+    return this.active;
+  }
+
+  duck(playing){
+    this.ducked=playing;
+    this.mix();
+  }
+
+  transition(index,direction){
+    if(!this.active||this.ducked)return;
+    const c=this.ctx, now=c.currentTime;
+    const root=[349.23,392,523.25,415.3,466.16,349.23][index];
+    for(const [hz,end,level,offset,tail,pan] of [
+      [106,47,.19,0,1.6,0], [root,root*.997,.061,.08,2.3,-.53],
+      [root*2.004,root*2,.025,.13,1.55,.39], [root*.61,root*.77,.041,.24,.48,.6]
+    ]){
+      const a=now+offset;
+      const osc=c.createOscillator(), gain=c.createGain(), spatial=c.createStereoPanner();
+      osc.frequency.setValueAtTime(hz,a);
+      osc.frequency.exponentialRampToValueAtTime(end,a+tail*.48);
+      spatial.pan.setValueAtTime(pan*direction,a);
+      spatial.pan.linearRampToValueAtTime(-pan*direction*.7,a+tail);
+      gain.gain.setValueAtTime(0,a);
+      gain.gain.linearRampToValueAtTime(level,a+.043);
+      gain.gain.exponentialRampToValueAtTime(.00001,a+tail);
+      osc.connect(gain).connect(spatial).connect(this.master);
+      spatial.connect(this.returnBus);
+      osc.start(a);
+      osc.stop(a+tail+.1);
     }
-  }
-
-  async toggle() {
-    return this.setEnabled(!this.active);
-  }
-
-  setVolume(norm) {
-    this.volume = Math.max(0, Math.min(1, Number(norm) || 0));
-    if (this.active && this.ctx && this.masterGain) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.setTargetAtTime(this._targetGain(), now, 0.08);
-    }
-  }
-
-  setDucked(isDucked) {
-    this.ducked = Boolean(isDucked);
-    if (this.active && this.ctx && this.masterGain) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.setTargetAtTime(this._targetGain(), now, 0.18);
-    }
-  }
-
-  /** Modulate filter shimmer & gentle swell from scroll velocity + 3D orbit speed */
-  modulate(scrollVel, orbitVel) {
-    if (!this.active || !this.ctx || !this.filter || !this.droneGain || this.ducked) return;
-    const targetEnergy = Math.min(1, Math.abs(scrollVel) * 0.015 + Math.abs(orbitVel) * 0.9);
-    this.energy += (targetEnergy - this.energy) * 0.08;
-    const now = this.ctx.currentTime;
-    const cutoff = 230 + this.energy * 640;
-    this.filter.frequency.setTargetAtTime(cutoff, now, 0.12);
-    this.droneGain.gain.setTargetAtTime(0.20 + this.energy * 0.14, now, 0.14);
-  }
-
-  /** Subtle ceramic/glass micro-click for hover & shader mode switches */
-  playTick(freq = 840, duration = 0.045) {
-    if (!this.active || !this.ctx || !this.masterGain || this.ducked) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.42, now + duration);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.12 * this.volume, now + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(g);
-    g.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + duration + 0.01);
-  }
-
-  /** Deep restrained obsidian whoosh on cinema lightbox open or cap explode */
-  playWhoosh(rising = true) {
-    if (!this.active || !this.ctx || !this.masterGain) return;
-    const now = this.ctx.currentTime;
-    const dur = 0.34;
-    const bufferSize = Math.floor(this.ctx.sampleRate * dur);
-    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
-    }
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const bp = this.ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.value = 1.8;
-    bp.frequency.setValueAtTime(rising ? 160 : 620, now);
-    bp.frequency.exponentialRampToValueAtTime(rising ? 680 : 140, now + dur);
-
-    const g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.16 * this.volume, now + 0.08);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    noise.connect(bp);
-    bp.connect(g);
-    g.connect(this.masterGain);
-    noise.start(now);
-    noise.stop(now + dur + 0.02);
   }
 }

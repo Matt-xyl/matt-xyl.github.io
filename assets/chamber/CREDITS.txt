@@ -1,0 +1,9 @@
+Environment assets, CC0 1.0, sourced from Poly Haven
+https://polyhaven.com/license
+
+Studio Small 01   https://polyhaven.com/a/studio_small_01
+Dark Rock         https://polyhaven.com/a/dark_rock
+Boulder 01        https://polyhaven.com/a/boulder_01
+
+The maps are repacked for local WebGL use. The boulder mesh was simplified for the web.
+The bottle and films are separate Matt-Xyl studio work.

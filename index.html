@@ -1,778 +1,225 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#06070a">
-  <meta name="description" content="Matt-Xyl builds 3D product commercials in Blender Cycles from your real bottle photos for fragrance and skincare launches.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Matt-Xyl Studio | 3D Commercials for Fragrance and Skincare</title>
+  <meta name="description" content="Matt-Xyl makes 3D launch films and product stills for fragrance and skincare founders. Send phone photos and label art. Your bottle stays with you.">
+  <link rel="canonical" href="https://matt-xyl.github.io/">
+  <meta name="theme-color" content="#0c0f12">
+  <meta property="og:title" content="Matt-Xyl Studio | Fragrance and skincare films">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Matt-Xyl">
+  <meta property="og:description" content="Two launch films, seven views of a real bottle and a look at how we build yours in 3D.">
   <meta property="og:url" content="https://matt-xyl.github.io/">
-  <meta property="og:title" content="Matt-Xyl, 3D Product Commercials for Fragrance and Skincare">
-  <meta property="og:description" content="3D product commercials built from your real bottle photos in Blender Cycles. No studio rental, no bottle shipping, zero AI video.">
   <meta property="og:image" content="https://matt-xyl.github.io/assets/og-card.jpg">
-  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Matt-Xyl's 3D model of the ZARA bottle on wet stone under a skylight.">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="ZARA W/END TILL 3:00 AM matte obsidian flacon rendered in Blender Cycles by Matt-Xyl">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Matt-Xyl, 3D Product Commercials for Fragrance and Skincare">
-  <meta name="twitter:description" content="3D product commercials built from your real bottle photos in Blender Cycles. No studio rental, no bottle shipping, zero AI video.">
-  <meta name="twitter:image" content="https://matt-xyl.github.io/assets/og-card.jpg">
-  <meta name="twitter:image:alt" content="ZARA W/END TILL 3:00 AM matte obsidian flacon rendered in Blender Cycles by Matt-Xyl">
-  <title>Matt-Xyl, 3D Product Commercials for Fragrance and Skincare</title>
-  <link rel="canonical" href="https://matt-xyl.github.io/">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/Switzer-Variable.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/chamber/entrance.webp" fetchpriority="high" media="(min-aspect-ratio: 1/1) and (min-height: 531px)">
+  <link rel="preload" as="image" href="assets/chamber/entrance-tall.webp" fetchpriority="high" media="(max-aspect-ratio: 1/1)">
   <link rel="stylesheet" href="styles.css">
-  <script>
-    (function () {
-      try {
-        var qs = new URLSearchParams(window.location.search);
-        var hasPinnedIntro = qs.has('intro');
-        var isStill = (qs.has('still') || qs.has('p')) && !hasPinnedIntro;
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var root = document.documentElement;
-        if (isStill || reduced) {
-          root.classList.add('still-mode', 'intro-settled');
-          return;
-        }
-        root.classList.add('intro-active');
-        if (!hasPinnedIntro) {
-          // Guaranteed failsafe: never trap visitors if WebGL stalls
-          window.__mxIntroFailsafe = window.setTimeout(function () {
-            root.classList.remove('intro-active');
-            root.classList.add('intro-settled');
-          }, 5200);
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <!-- Layer 0 (z: 0): Atmospheric Obsidian World, 40px/160px CAD Grid & Occluded Ghost Wordmark -->
-  <div class="world-back" aria-hidden="true">
-    <div class="atmo-bloom"></div>
-    <div class="cad-grid"></div>
-    <div class="cad-ticks"></div>
-    <div id="ghost-wordmark" class="ghost-wordmark">MATT-XYL</div>
-  </div>
-
-  <!-- Layer 1 (z: 1): Persistent Full-Viewport Three.js WebGL2 World + Vignette & Film Grain -->
-  <canvas id="webgl-canvas" class="webgl-canvas" aria-hidden="true"></canvas>
-  <div class="stage-vignette" aria-hidden="true"></div>
-  <div class="film-grain" aria-hidden="true"></div>
-
-  <!-- Multi-Stage Kinetic Wireframe-Scan Intro HUD (sits transparently over live spinning 3D wireframe bottle!) -->
-  <div id="intro-hud" class="intro-hud" aria-hidden="true">
-    <div class="intro-hud-top">
-      <div class="intro-brand">
-        <svg viewBox="0 0 88 64" width="38" height="28" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d="M12.4 51.2c-4.2 0-7.2-2.7-7.2-6.6 0-3.5 2.6-6.1 5.9-6.1 2.7 0 4.6 1.7 4.6 4.1 0 2.1-1.5 3.5-3.6 3.7.7 1.3 2.1 2 4.1 2 4.8 0 9.8-4.7 15.8-14.1L48.6 8.4h4.7L38.9 43.2c-.8 1.9-1.1 3.1-1.1 3.9 0 1 .5 1.5 1.5 1.5 1.8 0 4.9-2.9 9.2-8.8L68.8 8.4h4.8L58.7 42.6c-.8 1.9-1.2 3.3-1.2 4.2 0 1.2.6 1.8 1.8 1.8 2.4 0 5.3-2.3 8.6-6.9l2.4 1.6c-4.1 5.9-8.3 8.9-12.7 8.9-3.5 0-5.6-2-5.6-5.3 0-1.6.4-3.5 1.4-5.8L65 16.4 45.9 44.3c-3.6 5.2-6.8 7.8-9.8 7.8-3.1 0-4.9-2-4.9-5.2 0-1.5.4-3.4 1.3-5.6L44 16.4 29.8 38.7C23.5 48.4 17.9 51.2 12.4 51.2Z"/>
-        </svg>
-        <span class="intro-title">MATT-XYL CGI STUDIO</span>
-      </div>
-      <div class="intro-telemetry">
-        <span id="intro-stage-label">WIREFRAME SCAN</span>
-        <span id="intro-counter" class="intro-counter">000</span>
-      </div>
-    </div>
-
-    <div class="intro-reticle">
-      <span class="reticle-corner rc-tl"></span>
-      <span class="reticle-corner rc-tr"></span>
-      <span class="reticle-corner rc-bl"></span>
-      <span class="reticle-corner rc-br"></span>
-    </div>
-
-    <div class="intro-hud-bottom">
-      <span class="intro-specs">CYCLES 5.2 REAL BOTTLE TWIN</span>
-      <div class="intro-controls">
-        <button type="button" id="intro-enter-sound" class="btn btn-primary shader-btn intro-btn">
-          <span>Enter with sound</span>
-        </button>
-        <button type="button" id="intro-skip" class="btn btn-secondary intro-btn">
-          <span>Skip</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Custom Magnetic Studio Cursor (fine pointers only) -->
-  <div id="studio-cursor" class="studio-cursor" aria-hidden="true">
-    <span id="studio-cursor-label" class="studio-cursor-label"></span>
-  </div>
-
-  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
-    <symbol id="icon-play" viewBox="0 0 24 24">
-      <path fill="currentColor" d="M8 5.25v13.5L19 12 8 5.25Z"/>
-    </symbol>
-    <symbol id="icon-copy" viewBox="0 0 24 24">
-      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v11H9z"/>
-      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M15 9V5H5v11h4"/>
-    </symbol>
-    <symbol id="icon-check" viewBox="0 0 24 24">
-      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.2 4.2L19 7.5"/>
-    </symbol>
-    <symbol id="icon-close" viewBox="0 0 24 24">
-      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
-    </symbol>
-    <symbol id="icon-arrow-out" viewBox="0 0 24 24">
-      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
-    </symbol>
-    <symbol id="icon-scrub" viewBox="0 0 24 24">
-      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>
-    </symbol>
-    <symbol id="icon-orbit" viewBox="0 0 24 24">
-      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 9 9M12 3c2.5 2.4 4 5.5 4 9s-1.5 6.6-4 9M3 12h18"/>
-    </symbol>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
+    <symbol viewBox="0 0 24 24" id="up-right"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol viewBox="0 0 24 24" id="down"><path d="M12 2v19M4 13l8 8 8-8"/></symbol>
+    <symbol viewBox="0 0 24 24" id="copy"><path d="M8 8h12v13H8zM4 16V3h12"/></symbol>
+    <symbol viewBox="0 0 24 24" id="close"><path d="m4 4 16 16m0-16L4 20"/></symbol>
+    <symbol viewBox="0 0 24 24" id="play"><path d="M6 3 21 12 6 21z" fill="currentColor" stroke="none"/></symbol>
   </svg>
-
-  <!-- Layer 2 (z: 2): Crisp DOM UI Overlay -->
-  <div id="ui-shell" class="ui-shell">
-    <header id="site-header" class="site-header">
-      <div class="shell header-inner">
-        <a class="brand" href="#top" data-cursor="TOP">
-          <img class="brand-mark" src="assets/matt-xyl-mark.webp" alt="Matt-Xyl studio emblem" width="36" height="36" decoding="async">
-          <span class="brand-name">Matt-Xyl</span>
-        </a>
-
-        <nav class="site-nav" aria-label="Primary navigation">
-          <ul class="nav-list">
-            <li><a href="#work">Work</a></li>
-            <li><a href="#stage-3d">3D Lab</a></li>
-            <li><a href="#proof">Proof</a></li>
-            <li><a href="#process">Process</a></li>
-            <li><a href="#packages">Packages</a></li>
-            <li><a href="#inquire">Inquire</a></li>
-          </ul>
-        </nav>
-
-        <div id="audio-bar" class="audio-bar">
-          <button
-            type="button"
-            id="audio-toggle"
-            class="audio-toggle"
-            commandfor="audio-bar"
-            command="--toggle-audio"
-            aria-pressed="false"
-            aria-label="Toggle studio ambient sound"
-          >
-            <span class="eq-bars" aria-hidden="true">
-              <span class="eq-b eq-1"></span>
-              <span class="eq-b eq-2"></span>
-              <span class="eq-b eq-3"></span>
-              <span class="eq-b eq-4"></span>
-            </span>
-            <span id="audio-toggle-text" class="mono-spec">SOUND OFF</span>
-          </button>
-          <input
-            type="range"
-            id="audio-volume"
-            class="audio-volume"
-            min="0"
-            max="100"
-            value="55"
-            aria-label="Studio ambient volume"
-          >
+  <a class="skip" href="#films">Skip to films</a>
+  <canvas id="gallery" aria-hidden="true"></canvas>
+  <header>
+    <button class="menu-open enhanced" aria-label="Open menu" aria-haspopup="dialog"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M0 6h26M0 14h26"/></svg></button>
+    <a class="inquire" href="#inquire">Inquire <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+    <nav aria-label="Chapters">
+      <a href="#studio">Studio</a>
+      <a href="#films">Films</a>
+      <a href="#proof">Proof</a>
+      <a href="#kits">Launch kits</a>
+    </nav>
+    <a class="signature" href="#studio" aria-label="Matt-Xyl Studio home">
+      <img src="assets/matt-xyl-mark.webp" width="192" height="192" alt="">
+    </a>
+  </header>
+  <main>
+    <section id="studio" aria-label="Matt-Xyl">
+      <div class="composition">
+        <h1 aria-label="Matt-Xyl"><span>MATT</span><span>-XYL</span></h1>
+        <p class="description"><span>3D product commercials</span> <span>Fragrance &amp; skincare</span></p>
+        <a class="static-next" href="#about">Explore the studio <svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+    </section>
+    <section id="about" aria-labelledby="intro-title">
+      <div class="composition">
+        <h2 id="intro-title">3D commercials for<br>fragrance &amp; skincare.</h2>
+        <p>Send us a few phone photos and your label artwork. We’ll build your bottle in 3D and make the film while the real one stays with you.</p>
+        <a class="action" href="#films">Watch the films <svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+    </section>
+    <section id="films" aria-labelledby="films-title">
+      <div class="composition">
+        <h2 id="films-title">Selected commercials</h2>
+        <div class="prints">
+          <a class="print" href="assets/zara-wend-reel.mp4" data-film aria-label="Play ZARA W/END TILL 3:00 AM with sound, 18 seconds">
+            <div class="frame">
+              <img src="assets/zara-waterline-poster.webp" alt="Black enamel bottle above a violet reflection in water." width="720" height="1280">
+              <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+              <span class="runtime">00:18</span>
+            </div>
+            <h3>ZARA <span>W/END TILL 3:00 AM</span></h3>
+            <p>Independent study</p>
+          </a>
+          <a class="print" href="assets/xylon-ambre-reel.mp4" data-film aria-label="Play XYLON N° 01 AMBRE with sound, 18 seconds">
+            <div class="frame">
+              <img src="assets/xylon-poster.webp" alt="Amber perfume in faceted glass against a copper backlight." width="720" height="1280">
+              <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+              <span class="runtime">00:18</span>
+            </div>
+            <h3>XYLON <span>N° 01 AMBRE</span></h3>
+            <p>Concept film</p>
+          </a>
         </div>
       </div>
-      <div id="scroll-progress" class="scroll-progress"></div>
-    </header>
-
-    <main id="main-content">
-      <!-- ACT 1 (0% - 22%): HIGH-VOLUME 3D HERO OVER PERSISTENT WEBGL2 STAGE -->
-      <section id="top" class="hero" data-hero>
-        <div class="shell hero-layout">
-          <div class="hero-copy px" data-px="-12">
-            <h1 class="hero-title">
-              <span class="line-mask"><span class="line-inner line-1">3D product</span></span>
-              <span class="line-mask"><span class="line-inner line-2">commercials built</span></span>
-              <span class="line-mask"><span class="line-inner line-3">from your real bottle<span class="accent-dot">.</span></span></span>
-            </h1>
-
-            <p class="hero-lead enter d2">No studio rental, no bottle shipping, zero AI video. Modeled from smartphone photos and lit in Blender Cycles for fragrance and skincare launches.</p>
-
-            <div class="hero-actions enter d3">
-              <a class="btn btn-primary shader-btn" href="#inquire" data-cursor="QUOTE">
-                <span>Request a quote</span>
-              </a>
-              <button type="button" class="btn btn-secondary shader-btn" data-open-reel="zara" data-cursor="PLAY">
-                <svg width="16" height="16" aria-hidden="true"><use href="#icon-play"></use></svg>
-                <span>Watch flagship reel</span>
-                <span class="mono-meta">0:18</span>
-              </button>
-            </div>
-
-            <dl class="hero-facts enter d4">
-              <div class="fact-item">
-                <dt>Engine</dt>
-                <dd>Blender Cycles</dd>
-              </div>
-              <div class="fact-item">
-                <dt>Delivery</dt>
-                <dd>5 to 7 days</dd>
-              </div>
-              <div class="fact-item">
-                <dt>Shipping</dt>
-                <dd>None required</dd>
-              </div>
-              <div class="fact-item">
-                <dt>Interactive 3D</dt>
-                <dd>Drag bottle live</dd>
-              </div>
-            </dl>
+    </section>
+    <section id="proof" aria-labelledby="proof-title">
+      <div class="composition">
+        <div class="compare">
+          <div class="surface">
+            <img src="assets/zara-scrub-final.webp" width="900" height="1600" loading="lazy" alt="Finished ZARA frame with black enamel, silver lettering and water.">
+            <img class="clay" src="assets/zara-scrub-clay.webp" width="900" height="1600" loading="lazy" alt="The same bottle and rocks in untextured clay.">
+            <div class="split enhanced"><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M9 3 4 8l5 5m8-10 5 5-5 5"/></svg></div>
+            <input class="enhanced" type="range" min="0" max="100" value="47" aria-label="Compare clay and finished frame">
           </div>
-
-          <div class="hero-stage-spacer" id="hero-orbit-zone" data-cursor="ORBIT">
-            <figure class="hero-lcp-thumb enter d4">
-              <img
-                class="hero-lcp-img"
-                src="assets/zara-hero-still.webp"
-                alt="ZARA W/END TILL 3:00 AM matte obsidian flacon rendered in Blender Cycles"
-                width="960"
-                height="1200"
-                fetchpriority="high"
-                decoding="async"
-              >
-              <button
-                type="button"
-                class="hero-thumb-play"
-                data-open-reel="zara"
-                data-cursor="PLAY"
-                aria-label="Play ZARA W/END TILL 3:00 AM commercial with sound"
-              >
-                <svg width="15" height="15" aria-hidden="true"><use href="#icon-play"></use></svg>
-                <span class="mono-spec">PLAY 0:18</span>
-              </button>
-            </figure>
-            <div class="scroll-cue" aria-hidden="true">
-              <span class="mono-spec">SCROLL TO ORBIT</span>
-              <span class="scroll-cue-line"></span>
-            </div>
+          <div class="ends"><span>Clay</span><span>Final</span></div>
+        </div>
+        <div class="proof-copy">
+          <h2 id="proof-title">From a real bottle</h2>
+          <p>We took seven photos of this ZARA bottle on a phone. The close-up of the cap helped us match the tiny stamp on top.</p>
+          <p>We animated it in Blender without AI video.</p>
+          <div class="proof-links">
+            <a class="line-link" href="#angles" id="sheet" aria-haspopup="dialog">View all seven angles <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+            <a class="line-link" href="assets/zara-timelapse-reel.mp4" data-film aria-label="Watch the ZARA breakdown">Watch the breakdown <svg aria-hidden="true"><use href="#play"/></svg></a>
           </div>
         </div>
-      </section>
-
-      <!-- KINETIC STUDIO MARQUEE STRIP (ZERO MIDDOTS, PAUSABLE FOR WCAG 2.2.2) -->
-      <section class="marquee-band" aria-label="Studio capabilities">
-        <div class="marquee-viewport">
-          <div id="marquee-track" class="marquee-track">
-            <ul class="marquee-list">
-              <li>REAL BOTTLE DIGITAL TWINS</li>
-              <li>BLENDER 5.2 CYCLES PATH TRACING</li>
-              <li>ZERO AI VIDEO WARPING</li>
-              <li>NO BOTTLE SHIPPING REQUIRED</li>
-              <li>ORIGINAL SYNTHESIZED SOUND DESIGN</li>
-              <li>E-COMMERCE PACKSHOTS AND LAUNCH REELS</li>
-            </ul>
-            <ul class="marquee-list" aria-hidden="true">
-              <li>REAL BOTTLE DIGITAL TWINS</li>
-              <li>BLENDER 5.2 CYCLES PATH TRACING</li>
-              <li>ZERO AI VIDEO WARPING</li>
-              <li>NO BOTTLE SHIPPING REQUIRED</li>
-              <li>ORIGINAL SYNTHESIZED SOUND DESIGN</li>
-              <li>E-COMMERCE PACKSHOTS AND LAUNCH REELS</li>
-            </ul>
-          </div>
-        </div>
-        <button
-          type="button"
-          id="marquee-toggle"
-          class="marquee-toggle mono-spec"
-          commandfor="marquee-track"
-          command="--toggle-marquee"
-        >Pause strip</button>
-      </section>
-
-      <!-- ACT 2 (22% - 48%): SELECTED COMMERCIALS SCREENING GALLERY -->
-      <section id="work" class="section">
-        <div class="shell">
-          <div class="section-head reveal-rise">
-            <h2>Selected commercials<span class="accent-dot">.</span></h2>
-            <p class="section-intro">Two vertical 9:16 launch films produced in Blender Cycles. Select either frame to open the master export with full sound.</p>
-          </div>
-
-          <div class="reel-grid">
-            <article class="reel-card reel-card-panel" data-tilt-card>
-              <div class="reel-stage media-settle" data-preview-card data-cursor="PLAY">
-                <img
-                  class="reel-poster"
-                  src="assets/zara-waterline-poster.webp"
-                  alt="ZARA W/END TILL 3:00 AM bottle resting above a mirrored dark waterline surrounded by obsidian rock"
-                  width="720"
-                  height="1280"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <video
-                  class="reel-preview"
-                  loading="lazy"
-                  width="720"
-                  height="1280"
-                  muted
-                  loop
-                  playsinline
-                  preload="none"
-                  data-src="assets/zara-wend-reel.mp4"
-                  aria-hidden="true"
-                  tabindex="-1"
-                ></video>
-                <div class="reel-spotlight" aria-hidden="true"></div>
-                <button
-                  type="button"
-                  class="plate-play-btn shader-btn"
-                  data-open-reel="zara"
-                  aria-label="Play ZARA W/END TILL 3:00 AM commercial with sound"
-                >
-                  <svg width="16" height="16" aria-hidden="true"><use href="#icon-play"></use></svg>
-                  <span>Play master</span>
-                  <span class="mono-meta">0:18</span>
-                </button>
-              </div>
-              <div class="reel-body reveal-rise">
-                <h3>ZARA W/END TILL 3:00 AM</h3>
-                <p class="reel-desc">Real-bottle spec study rebuilt from smartphone reference photos, transitioning from live hand release into ray-traced obsidian water.</p>
-                <dl class="spec-list">
-                  <div class="spec-row">
-                    <dt>Scope</dt>
-                    <dd>Real-bottle spec study</dd>
-                  </div>
-                  <div class="spec-row">
-                    <dt>Format</dt>
-                    <dd><span class="mono-spec">1080x1920</span> vertical, <span class="mono-spec">24 FPS</span>, <span class="mono-spec">0:18</span></dd>
-                  </div>
-                  <div class="spec-row">
-                    <dt>Pipeline</dt>
-                    <dd>Phone photos to Blender Cycles</dd>
-                  </div>
-                  <div class="spec-row">
-                    <dt>Audio</dt>
-                    <dd>Original synthesized score</dd>
-                  </div>
-                </dl>
-              </div>
-            </article>
-
-            <article class="reel-card reel-card-panel" data-tilt-card>
-              <div class="reel-stage media-settle" data-preview-card data-cursor="PLAY">
-                <img
-                  class="reel-poster"
-                  src="assets/xylon-poster.webp"
-                  alt="XYLON N° 01 AMBRE glass fragrance bottle suspended above dark rippled water with warm amber backlighting"
-                  width="720"
-                  height="1280"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <video
-                  class="reel-preview"
-                  loading="lazy"
-                  width="720"
-                  height="1280"
-                  muted
-                  loop
-                  playsinline
-                  preload="none"
-                  data-src="assets/xylon-ambre-reel.mp4"
-                  aria-hidden="true"
-                  tabindex="-1"
-                ></video>
-                <div class="reel-spotlight" aria-hidden="true"></div>
-                <button
-                  type="button"
-                  class="plate-play-btn shader-btn"
-                  data-open-reel="xylon"
-                  aria-label="Play XYLON N° 01 AMBRE concept commercial with sound"
-                >
-                  <svg width="16" height="16" aria-hidden="true"><use href="#icon-play"></use></svg>
-                  <span>Play master</span>
-                  <span class="mono-meta">0:18</span>
-                </button>
-              </div>
-              <div class="reel-body reveal-rise">
-                <h3>XYLON N° 01 AMBRE</h3>
-                <p class="reel-desc">Fictional concept commercial pairing custom thick-wall glass geometry, knurled metal cap work, and animated brass aperture blades.</p>
-                <dl class="spec-list">
-                  <div class="spec-row">
-                    <dt>Scope</dt>
-                    <dd>Fictional concept commercial</dd>
-                  </div>
-                  <div class="spec-row">
-                    <dt>Format</dt>
-                    <dd><span class="mono-spec">1080x1920</span> vertical, <span class="mono-spec">24 FPS</span>, <span class="mono-spec">0:18</span></dd>
-                  </div>
-                  <div class="spec-row">
-                    <dt>Pipeline</dt>
-                    <dd>Custom 3D glass and Cycles AgX</dd>
-                  </div>
-                  <div class="spec-row">
-                    <dt>Audio</dt>
-                    <dd>Original <span class="mono-spec">96 BPM</span> score and foley</dd>
-                  </div>
-                </dl>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- ACT 3 (48% - 72%): INTERACTIVE EXPLODED 3D PRODUCT STAGE & LIVE SHADER LAB -->
-      <section id="stage-3d" class="section stage-3d-section">
-        <div class="shell stage-3d-layout">
-          <div class="section-head reveal-rise">
-            <h2>Live 3D bottle inspection<span class="accent-dot">.</span></h2>
-            <p class="section-intro">Drag directly across the viewport to orbit Matt's actual Blender 5.2 production mesh. Switch shaders live or lift the debossed cap to inspect the atomizer assembly underneath.</p>
-          </div>
-
-          <div id="orbit-capture-pad" class="orbit-capture-pad" data-cursor="ORBIT">
-            <div class="orbit-hud-top">
-              <span class="mono-spec orbit-readout">GLTF 2.0 REAL-TIME STAGE</span>
-              <span class="mono-spec orbit-readout">20,798 TRIS</span>
-            </div>
-
-            <div class="orbit-hud-center" aria-hidden="true">
-              <svg width="18" height="18"><use href="#icon-orbit"></use></svg>
-              <span class="mono-spec">DRAG TO ORBIT BOTTLE</span>
-            </div>
-
-            <div id="viewport-dock" class="viewport-dock" role="toolbar" aria-label="Interactive 3D bottle viewport controls">
-              <button
-                type="button"
-                class="dock-btn mono-spec"
-                commandfor="viewport-dock"
-                command="--shader-pbr"
-                aria-pressed="true"
-              >PBR Obsidian</button>
-              <button
-                type="button"
-                class="dock-btn mono-spec"
-                commandfor="viewport-dock"
-                command="--shader-clay"
-                aria-pressed="false"
-              >Clay Mesh</button>
-              <button
-                type="button"
-                class="dock-btn mono-spec"
-                commandfor="viewport-dock"
-                command="--shader-wireframe"
-                aria-pressed="false"
-              >Wireframe</button>
-              <button
-                type="button"
-                id="explode-toggle-btn"
-                class="dock-btn dock-btn-accent mono-spec"
-                commandfor="viewport-dock"
-                command="--toggle-explode"
-                aria-pressed="false"
-              >Explode Cap</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- REAL BOTTLE PROOF: 7-ANGLE SHEET + CLAY-TO-FINAL SCRUBBER + BLENDER TIMELAPSE -->
-      <section id="proof" class="section">
-        <div class="shell">
-          <div class="section-head reveal-rise">
-            <h2>Real bottle proof, zero AI video<span class="accent-dot">.</span></h2>
-            <p class="section-intro">Generative video shifts lettering, softens bevels, and warps silhouettes between cuts. True 3D modeling locks your physical packaging across every angle and lighting pass.</p>
-          </div>
-
-          <figure class="proof-sheet media-settle">
-            <img
-              class="proof-sheet-img"
-              src="assets/bottle-reference-proof.webp"
-              alt="Contact sheet comparing seven smartphone photographs of the ZARA W/END bottle on the top row with seven matching Blender Cycles 3D renders on the bottom row"
-              width="1600"
-              height="1046"
-              loading="lazy"
-              decoding="async"
-            >
-            <figcaption class="plate-caption">Top row: seven handheld smartphone reference photos. Bottom row: matched 3D mesh rendered under inspection light, including the debossed cap die, base recess, Japanese back label, and atomizer.</figcaption>
-          </figure>
-
-          <div class="workbench-grid">
-            <figure class="scrubber-card">
-              <div id="clay-scrubber" class="scrubber-stage" style="--split: 50%;" data-cursor="DRAG">
-                <img
-                  class="scrubber-img scrubber-final"
-                  src="assets/zara-scrub-final.webp"
-                  alt="Final ray-traced Blender Cycles obsidian waterline render of the ZARA W/END bottle"
-                  width="900"
-                  height="1600"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <img
-                  class="scrubber-img scrubber-clay"
-                  src="assets/zara-scrub-clay.webp"
-                  alt="Matching raw grey 3D clay and wireframe viewport pass of the exact same frame"
-                  width="900"
-                  height="1600"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span class="scrubber-tag scrubber-tag-left" aria-hidden="true">Blender 5.2 Clay</span>
-                <span class="scrubber-tag scrubber-tag-right" aria-hidden="true">Cycles Final</span>
-                <div class="scrubber-divider" aria-hidden="true">
-                  <span class="scrubber-knob">
-                    <svg width="16" height="16" aria-hidden="true"><use href="#icon-scrub"></use></svg>
-                  </span>
-                </div>
-                <input
-                  id="clay-scrubber-input"
-                  class="scrubber-range"
-                  type="range"
-                  min="0"
-                  max="100"
-                  value="50"
-                  aria-label="Compare Blender 5.2 clay mesh against Cycles final render"
-                >
-              </div>
-              <figcaption class="plate-caption">Drag or use arrow keys to inspect the exact frame alignment between raw 3D clay geometry and the final Cycles waterline render.</figcaption>
-            </figure>
-
-            <div class="workbench-side">
-              <figure class="timelapse-card">
-                <div class="timelapse-stage media-settle" data-preview-card data-cursor="PLAY">
-                  <img
-                    class="reel-poster timelapse-poster"
-                    src="assets/zara-timelapse-poster.webp"
-                    alt="Native Blender 5.2 dark viewport rendering the ZARA W/END scene in Cycles GPU mode"
-                    width="720"
-                    height="1280"
-                    loading="lazy"
-                    decoding="async"
-                  >
-                  <video
-                    class="reel-preview"
-                    loading="lazy"
-                    width="720"
-                    height="1280"
-                    muted
-                    loop
-                    playsinline
-                    preload="none"
-                    data-src="assets/zara-timelapse-reel.mp4"
-                    aria-hidden="true"
-                    tabindex="-1"
-                  ></video>
-                  <button
-                    type="button"
-                    class="plate-play-btn shader-btn"
-                    data-open-reel="timelapse"
-                    aria-label="Play Blender 5.2 build timelapse video with sound"
-                  >
-                    <svg width="16" height="16" aria-hidden="true"><use href="#icon-play"></use></svg>
-                    <span>Play Blender timelapse</span>
-                    <span class="mono-meta">0:19</span>
-                  </button>
-                </div>
-                <figcaption class="plate-caption">Recorded inside Blender 5.2.3 LTS from reference photos through mesh modeling, shader nodes, and Cycles path tracing.</figcaption>
-              </figure>
-
-              <div class="proof-copy reveal-rise">
-                <h3>Why founders choose true 3D over AI video</h3>
-                <ul class="proof-list">
-                  <li>
-                    <strong>Exact label lock:</strong> Front typography, debossed cap logos, back compliance text, and sandblasted glass grain stay sharp even in extreme macro moves.
-                  </li>
-                  <li>
-                    <strong>Zero physical logistics:</strong> You never ship fragile prototypes or wait on studio bookings. Phone photos next to a ruler supply the dimensional reference.
-                  </li>
-                  <li>
-                    <strong>Reusable virtual studio:</strong> Once approved, your 3D bottle generates matching e-commerce product stills, seasonal lighting refreshes, and new scent variants without starting over.
-                  </li>
-                  <li>
-                    <strong>Directed pacing:</strong> Every camera move, reflection sweep, and sound hit follows your launch brief instead of unpredictable prompt outputs.
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ACT 4 (72% - 100%): PROCESS, LAUNCH KITS & INQUIRY DESK -->
-      <section id="process" class="section">
-        <div class="shell">
-          <div class="section-head reveal-rise">
-            <h2>How it works, no shipping needed<span class="accent-dot">.</span></h2>
-            <p class="section-intro">Four straightforward checkpoints from smartphone reference to delivered launch assets.</p>
-          </div>
-
-          <div id="process-track" class="process-track">
-            <div class="process-spine" aria-hidden="true">
-              <div id="process-spine-fill" class="process-spine-fill"></div>
-            </div>
-            <ol class="process-list">
-              <li class="process-step reveal-slide" data-step="01">
-                <div class="step-title-group">
-                  <h3 class="step-heading"><span class="step-num">01</span>Send 4 phone photos and label art</h3>
-                </div>
-                <p>Photograph your bottle from the front, side, top, and base next to a ruler, and attach your label PDF or PNG. For custom sculpted glass, send the supplier CAD file instead.</p>
-              </li>
-              <li class="process-step reveal-slide" data-step="02">
-                <div class="step-title-group">
-                  <h3 class="step-heading"><span class="step-num">02</span>Approve the 3D bottle clay and framing</h3>
-                </div>
-                <p>Inspect the exact 3D clay turnaround and key camera compositions before final Cycles rendering starts, locking silhouette proportions and label placement early.</p>
-              </li>
-              <li class="process-step reveal-slide" data-step="03">
-                <div class="step-title-group">
-                  <h3 class="step-heading"><span class="step-num">03</span>Receive your launch kit in 5 to 7 days</h3>
-                </div>
-                <p>Get finished 1080 by 1920 vertical commercials, sound-designed exports, and crisp high-resolution stills ready for organic reels, paid social, and store pages.</p>
-              </li>
-              <li class="process-step reveal-slide" data-step="04">
-                <div class="step-title-group">
-                  <h3 class="step-heading"><span class="step-num">04</span>Reuse your 3D twin for future drops</h3>
-                </div>
-                <p>Keep the approved bottle asset on hand for holiday promos, bundle shots, and upcoming SKU colorways at a fraction of a fresh shoot.</p>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      <section id="packages" class="section">
-        <div class="shell">
-          <div class="section-head reveal-rise">
-            <h2>Launch kits<span class="accent-dot">.</span></h2>
-            <p class="section-intro">Two structured deliverable tiers built around clear approval checkpoints.</p>
-          </div>
-
-          <div class="kits-grid">
-            <article class="kit-card reveal-rise">
-              <h3>Single Reveal Kit</h3>
-              <p class="kit-lead">Focused product introduction for pre-launch teasers, store hero loops, and initial paid testing.</p>
-              <ul class="kit-list">
-                <li>1 vertical product reveal (6 to 10 seconds)</li>
-                <li>2 high-resolution product stills</li>
-                <li>1 clay approval checkpoint</li>
-                <li>1 final note round</li>
-              </ul>
-              <a class="btn btn-secondary shader-btn kit-cta" href="#inquire">Inquire about Single Reveal</a>
-            </article>
-
-            <article class="kit-card kit-card-featured reveal-rise">
-              <h3>Full Launch Kit</h3>
-              <p class="kit-lead">Complete campaign asset set for flagship fragrance and skincare releases across social and web.</p>
-              <ul class="kit-list">
-                <li>1 flagship vertical commercial (15 to 18 seconds)</li>
-                <li>1 paid-ad hook cutdown (6 seconds)</li>
-                <li>3 high-resolution e-commerce stills</li>
-                <li>1 raw clay-to-final breakdown clip</li>
-                <li>2 review checkpoints (clay and final grade)</li>
-              </ul>
-              <a class="btn btn-primary shader-btn kit-cta" href="#inquire">Inquire about Full Launch</a>
-            </article>
-          </div>
-
-          <p class="kits-note">Quoted per bottle complexity and SKU count. Reply with your bottle photos and target launch date for a fixed quote.</p>
-        </div>
-      </section>
-
-      <section id="inquire" class="section inquiry-section">
-        <div class="shell">
-          <div class="section-head reveal-rise">
-            <h2>Request a fixed quote<span class="accent-dot">.</span></h2>
-            <p class="section-intro">Send your bottle photos and target launch date by email or direct message. Copy the brief template below to speed up your reply.</p>
-          </div>
-
-          <div class="inquiry-grid">
-            <div class="inquiry-channels reveal-rise">
-              <h3>Direct contact</h3>
-              <div class="email-block">
-                <a id="studio-email" class="email-address" href="mailto:mattvincentstudios@gmail.com?subject=Matt-Xyl%203D%20Commercial%20Inquiry">mattvincentstudios@gmail.com</a>
-                <span class="copy">
-                  <button type="button" class="btn btn-secondary shader-btn copy-button" command="--copy" commandfor="studio-email">
-                    <svg class="copy-glyph copy-glyph-default" width="16" height="16" aria-hidden="true"><use href="#icon-copy"></use></svg>
-                    <svg class="copy-glyph copy-glyph-done" width="16" height="16" aria-hidden="true"><use href="#icon-check"></use></svg>
-                    <span>Copy email</span>
-                  </button>
-                  <span class="copy-tip" role="status"></span>
-                </span>
-              </div>
-
-              <ul class="channel-list">
-                <li>
-                  <a class="channel-link" href="mailto:mattvincentstudios@gmail.com?subject=Matt-Xyl%203D%20Commercial%20Inquiry">
-                    <span>Email inquiry</span>
-                    <svg width="16" height="16" aria-hidden="true"><use href="#icon-arrow-out"></use></svg>
-                  </a>
-                </li>
-                <li>
-                  <a class="channel-link" href="https://www.instagram.com/mattxylon.studio/" target="_blank" rel="noopener noreferrer">
-                    <span>Instagram DM (@mattxylon.studio)</span>
-                    <svg width="16" height="16" aria-hidden="true"><use href="#icon-arrow-out"></use></svg>
-                  </a>
-                </li>
-                <li>
-                  <a class="channel-link" href="https://www.tiktok.com/@mattxylon.studio" target="_blank" rel="noopener noreferrer">
-                    <span>TikTok (@mattxylon.studio)</span>
-                    <svg width="16" height="16" aria-hidden="true"><use href="#icon-arrow-out"></use></svg>
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div class="inquiry-template reveal-rise">
-              <div class="template-bar">
-                <h3>Brief template</h3>
-                <span class="copy">
-                  <button type="button" class="btn btn-secondary shader-btn copy-button" command="--copy" commandfor="brief-template">
-                    <svg class="copy-glyph copy-glyph-default" width="16" height="16" aria-hidden="true"><use href="#icon-copy"></use></svg>
-                    <svg class="copy-glyph copy-glyph-done" width="16" height="16" aria-hidden="true"><use href="#icon-check"></use></svg>
-                    <span>Copy brief template</span>
-                  </button>
-                  <span class="copy-tip" role="status"></span>
-                </span>
-              </div>
-              <pre id="brief-template" class="brief-pre" tabindex="0">Brand and product name:
-Bottle photo link or CAD status:
-Lead scent note or visual mood:
-Target launch date:
-Target deliverables (Single Reveal Kit or Full Launch Kit):</pre>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="shell footer-inner">
-        <div class="footer-brand">
-          <span class="brand-name">Matt-Xyl</span>
-          <p class="footer-note">3D product commercials for fragrance and skincare.</p>
-        </div>
-        <ul class="footer-links">
-          <li><a href="mailto:mattvincentstudios@gmail.com">mattvincentstudios@gmail.com</a></li>
-          <li><a href="https://www.instagram.com/mattxylon.studio/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-          <li><a href="https://www.tiktok.com/@mattxylon.studio" target="_blank" rel="noopener noreferrer">TikTok</a></li>
-        </ul>
       </div>
-    </footer>
-  </div>
-
-  <dialog id="reel-dialog" class="reel-dialog" closedby="any" aria-labelledby="reel-dialog-title">
-    <div class="dialog-head">
-      <h2 id="reel-dialog-title" class="dialog-title">Commercial reel</h2>
-      <button type="button" id="reel-dialog-close" class="btn btn-secondary dialog-close">
-        <svg width="16" height="16" aria-hidden="true"><use href="#icon-close"></use></svg>
-        <span>Close</span>
-      </button>
+    </section>
+    <section id="kits" aria-labelledby="kits-title">
+      <div class="composition">
+        <h2 id="kits-title">Launch kits</h2>
+        <p>We’ll quote your project once we’ve seen the bottle and know how many versions you need.</p>
+        <div class="catalogue">
+          <details open>
+            <summary>Single reveal</summary>
+            <p>You’ll get a 6 to 10 second vertical film and two high-resolution stills. You approve the model first, then have one round of changes to the film.</p>
+          </details>
+          <details>
+            <summary>Full launch</summary>
+            <p>We’ll make a 15 to 18 second vertical film, a 6-second ad, three stills for your shop and a behind-the-scenes clip. You review the model and the final color.</p>
+          </details>
+          <details>
+            <summary>How it works</summary>
+            <p>Photograph the front, side, top and base next to a ruler. Send those shots with your label art. Once you’re happy with the shape and framing, we’ll animate the bottle and write the music.</p>
+          </details>
+        </div>
+        <a class="action" href="#inquire">Request a quote <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+      </div>
+    </section>
+    <section id="inquire" aria-labelledby="inquire-title">
+      <div class="composition">
+        <h2 id="inquire-title">Plan your launch</h2>
+        <p>Tell us what you’re launching and when. A few phone photos and your label artwork will help us give you a fixed quote.</p>
+        <a class="address" href="mailto:mattvincentstudios@gmail.com?subject=Matt-Xyl%20launch%20inquiry">mattvincentstudios@gmail.com <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+        <div class="copies enhanced">
+          <button data-copy="address"><svg aria-hidden="true"><use href="#copy"/></svg>Copy email</button>
+          <button data-copy="brief"><svg aria-hidden="true"><use href="#copy"/></svg>Copy brief</button>
+        </div>
+        <p class="notice" role="status"></p>
+        <details class="brief">
+          <summary>View brief</summary>
+          <pre id="brief">Brand and product name:
+Bottle photos or CAD link:
+Label art:
+Scent or skincare product:
+Launch date:
+Which kit and how many versions:</pre>
+        </details>
+        <div class="socials">
+          <a href="https://www.instagram.com/mattxylon.studio/" target="_blank" rel="noopener noreferrer">@mattxylon.studio <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+          <a href="https://www.tiktok.com/@mattxylon.studio" target="_blank" rel="noopener noreferrer">TikTok <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="count" aria-label="Chapter progress"><span>1</span> of 4</div>
+    <a class="advance" href="#about"><span>Scroll to explore</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+    <button id="sound" class="enhanced" aria-pressed="false" aria-label="Sound">
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="sound-text">Sound off</span>
+    </button>
+  </footer>
+  <article id="angles" class="sheet" aria-label="Seven views of the ZARA bottle">
+    <a class="return" href="#proof">Back to proof</a>
+    <div class="studies" aria-live="polite">
+      <div class="study">
+        <figure><img src="assets/angles/camera-01.webp" loading="lazy" fetchpriority="low" alt="The front of the ZARA bottle"><figcaption>Phone photo</figcaption></figure>
+        <figure><img src="assets/angles/model-01.webp" loading="lazy" fetchpriority="low" alt="The front of the model"><figcaption>3D model</figcaption></figure>
+        <div class="observation"><h2>The front</h2><p>There’s a lot of space between the name and the ZARA logo. Getting that gap right was as important as matching the letters.</p></div>
+      </div>
+      <div class="study">
+        <figure><img src="assets/angles/camera-02.webp" loading="lazy" fetchpriority="low" alt="Left side of the ZARA bottle"><figcaption>Phone photo</figcaption></figure>
+        <figure><img src="assets/angles/model-02.webp" loading="lazy" fetchpriority="low" alt="Left side of the model"><figcaption>3D model</figcaption></figure>
+        <div class="observation"><h2>Left side</h2><p>Turn the bottle and you can see how slim it is. This photo helped us get the depth right.</p></div>
+      </div>
+      <div class="study">
+        <figure><img src="assets/angles/camera-03.webp" loading="lazy" fetchpriority="low" alt="The cap of the ZARA bottle"><figcaption>Phone photo</figcaption></figure>
+        <figure><img src="assets/angles/model-03.webp" loading="lazy" fetchpriority="low" alt="The cap of the model"><figcaption>3D model</figcaption></figure>
+        <div class="observation"><h2>The cap</h2><p>Look closely at the top. The ZARA letters sit just below the surface, so they catch the light along their edges.</p></div>
+      </div>
+      <div class="study">
+        <figure><img src="assets/angles/camera-04.webp" loading="lazy" fetchpriority="low" alt="The base of the ZARA bottle"><figcaption>Phone photo</figcaption></figure>
+        <figure><img src="assets/angles/model-04.webp" loading="lazy" fetchpriority="low" alt="The base of the model"><figcaption>3D model</figcaption></figure>
+        <div class="observation"><h2>The base</h2><p>There’s a shallow recess under the bottle. We kept the faint batch mark inside it for the moment the bottle flips.</p></div>
+      </div>
+      <div class="study">
+        <figure><img src="assets/angles/camera-05.webp" loading="lazy" fetchpriority="low" alt="Right side of the ZARA bottle"><figcaption>Phone photo</figcaption></figure>
+        <figure><img src="assets/angles/model-05.webp" loading="lazy" fetchpriority="low" alt="Right side of the model"><figcaption>3D model</figcaption></figure>
+        <div class="observation"><h2>Right side</h2><p>The sides curve gently into the front. That small curve is where the strip of light travels as the bottle turns.</p></div>
+      </div>
+      <div class="study">
+        <figure><img src="assets/angles/camera-06.webp" loading="lazy" fetchpriority="low" alt="The back label of the ZARA bottle"><figcaption>Phone photo</figcaption></figure>
+        <figure><img src="assets/angles/model-06.webp" loading="lazy" fetchpriority="low" alt="The back label of the model"><figcaption>3D model</figcaption></figure>
+        <div class="observation"><h2>The back label</h2><p>The white label sits low on the back. We matched its size and placement so it lands in the same spot when the bottle turns.</p></div>
+      </div>
+      <div class="study">
+        <figure><img src="assets/angles/camera-07.webp" loading="lazy" fetchpriority="low" alt="Under the cap of the ZARA bottle"><figcaption>Phone photo</figcaption></figure>
+        <figure><img src="assets/angles/model-07.webp" loading="lazy" fetchpriority="low" alt="Under the cap of the model"><figcaption>3D model</figcaption></figure>
+        <div class="observation"><h2>Under the cap</h2><p>With the cap off, you can see the tiny opening in the spray head. We built the nozzle and neck separately from the cap.</p></div>
+      </div>
     </div>
-    <div class="dialog-body">
-      <video id="reel-dialog-video" class="dialog-video" width="720" height="1280" controls playsinline preload="metadata"></video>
-      <p id="reel-dialog-caption" class="dialog-caption"></p>
+    <div class="angle-controls enhanced">
+      <button class="previous" aria-label="Previous angle"><svg aria-hidden="true"><use href="#down"/></svg></button>
+      <div class="choices" role="group" aria-label="Choose an angle"></div>
+      <button class="next" aria-label="Next angle"><svg aria-hidden="true"><use href="#down"/></svg></button>
+      <button class="zoom" aria-pressed="false">Zoom in</button>
     </div>
+  </article>
+  <dialog id="menu" aria-label="Gallery menu">
+    <button class="close" aria-label="Close menu" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <nav aria-label="Mobile chapters">
+      <a href="#studio">Studio</a><a href="#about">About</a><a href="#films">Films</a>
+      <a href="#proof">Proof</a><a href="#kits">Launch kits</a><a href="#inquire">Inquire</a>
+    </nav>
   </dialog>
-
-  <script type="module" src="app.js"></script>
+  <dialog id="viewer" aria-label="Studio work">
+    <button class="close" aria-label="Close viewer" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <video hidden controls playsinline preload="none" aria-label="Commercial with music and sound effects"></video>
+    <img class="viewer-logo" src="assets/matt-xyl-mark.webp" width="192" height="192" alt="Matt-Xyl" hidden>
+  </dialog>
 </body>
 </html>
